@@ -362,6 +362,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 69,
      "manifest": "58e47867e230d05014a7601691094e950b3a0d821e345da9534a0bd46896fc55"
+    },
+    "3.0.1": {
+     "published": "2026-12-04T21:54:14.344Z",
+     "outcome": "listed",
+     "server_name": "Azure MCP Server",
+     "server_version": "3.0.1",
+     "protocol_version": "2025-06-18",
+     "tool_count": 69,
+     "manifest": "58e47867e230d05014a7601691094e950b3a0d821e345da9534a0bd46896fc55"
     }
    }
   },
@@ -1370,6 +1379,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 16,
      "manifest": "8220aca7523251329673561ff0f460aba760a729a7dc107300a9fb8a45796585"
+    },
+    "2.4.1": {
+     "published": "2026-12-05T09:12:28.419Z",
+     "outcome": "listed",
+     "server_name": "mcp-servers/everything",
+     "server_version": "2.4.1",
+     "protocol_version": "2025-06-18",
+     "tool_count": 16,
+     "manifest": "8220aca7523251329673561ff0f460aba760a729a7dc107300a9fb8a45796585"
     }
    }
   },
@@ -1606,6 +1624,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 16,
      "manifest": "24390c736a660a8b3cf999193fb9a6c847b4810fd5ec3b720534b902249d61ca"
+    },
+    "2.4.2": {
+     "published": "2026-12-05T09:12:24.385Z",
+     "outcome": "listed",
+     "server_name": "secure-filesystem-server",
+     "server_version": "2.4.2",
+     "protocol_version": "2025-06-18",
+     "tool_count": 16,
+     "manifest": "9497373e00fee791958425051c8ffffeef8935b220dd3f97cc04da505217dadb"
     }
    }
   },
@@ -1998,6 +2025,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 9,
      "manifest": "ccac021f4680074f9d125a0cffd4174d8d5c4ae57e9b536e50dad52f9e927164"
+    },
+    "2.2.3": {
+     "published": "2026-12-05T09:12:22.126Z",
+     "outcome": "listed",
+     "server_name": "memory-server",
+     "server_version": "2.2.3",
+     "protocol_version": "2025-06-18",
+     "tool_count": 9,
+     "manifest": "9c0d83f4ba30258590dbe6706bcee26e74c58d03b9b9e2e656e1547763cad3ce"
     }
    }
   },
@@ -2271,6 +2307,15 @@
      "outcome": "listed",
      "server_name": "sequential-thinking-server",
      "server_version": "2.2.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 1,
+     "manifest": "e65698559080100e45f9e97eb03664d48752706beca608018afcc549700d7c5c"
+    },
+    "2.2.1": {
+     "published": "2026-12-05T09:12:03.979Z",
+     "outcome": "listed",
+     "server_name": "sequential-thinking-server",
+     "server_version": "2.2.1",
      "protocol_version": "2025-06-18",
      "tool_count": 1,
      "manifest": "e65698559080100e45f9e97eb03664d48752706beca608018afcc549700d7c5c"
@@ -3339,6 +3384,78 @@
      "protocol_version": "2025-06-18",
      "tool_count": 76,
      "manifest": "0649d44544dfbae77474625e605308a8894be61f7d0a4945ec797cd7ca9bc540"
+    },
+    "4.0.0": {
+     "published": "2026-12-04T06:32:17.216Z",
+     "outcome": "listed",
+     "server_name": "Sentry MCP",
+     "server_version": "4.0.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 79,
+     "manifest": "91a40d03ab2bdcc4c5c245d2fb3b06a47bee403ad31f1638699eb2db570bbc00"
+    },
+    "4.0.1": {
+     "published": "2026-12-04T08:09:41.461Z",
+     "outcome": "listed",
+     "server_name": "Sentry MCP",
+     "server_version": "4.0.1",
+     "protocol_version": "2025-06-18",
+     "tool_count": 79,
+     "manifest": "91a40d03ab2bdcc4c5c245d2fb3b06a47bee403ad31f1638699eb2db570bbc00"
+    },
+    "4.1.0": {
+     "published": "2026-12-05T04:12:49.823Z",
+     "outcome": "listed",
+     "server_name": "Sentry MCP",
+     "server_version": "4.1.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 79,
+     "manifest": "b7398c33ede840aaa9c815932bdb40a3171ae2f439bdd5b67bf656d9855909ce"
+    },
+    "4.2.0": {
+     "published": "2026-12-05T05:53:28.804Z",
+     "outcome": "listed",
+     "server_name": "Sentry MCP",
+     "server_version": "4.2.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 79,
+     "manifest": "b7398c33ede840aaa9c815932bdb40a3171ae2f439bdd5b67bf656d9855909ce"
+    },
+    "4.3.0": {
+     "published": "2026-12-05T16:29:49.631Z",
+     "outcome": "listed",
+     "server_name": "Sentry MCP",
+     "server_version": "4.3.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 79,
+     "manifest": "b7398c33ede840aaa9c815932bdb40a3171ae2f439bdd5b67bf656d9855909ce"
+    },
+    "4.4.0": {
+     "published": "2026-12-05T21:14:23.475Z",
+     "outcome": "listed",
+     "server_name": "Sentry MCP",
+     "server_version": "4.4.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 79,
+     "manifest": "b7398c33ede840aaa9c815932bdb40a3171ae2f439bdd5b67bf656d9855909ce"
+    },
+    "4.5.0": {
+     "published": "2026-12-06T01:17:15.412Z",
+     "outcome": "listed",
+     "server_name": "Sentry MCP",
+     "server_version": "4.5.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 79,
+     "manifest": "b7398c33ede840aaa9c815932bdb40a3171ae2f439bdd5b67bf656d9855909ce"
+    },
+    "4.6.0": {
+     "published": "2026-12-06T03:29:20.321Z",
+     "outcome": "listed",
+     "server_name": "Sentry MCP",
+     "server_version": "4.6.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 79,
+     "manifest": "b7398c33ede840aaa9c815932bdb40a3171ae2f439bdd5b67bf656d9855909ce"
     }
    }
   },
@@ -3758,6 +3875,60 @@
      "protocol_version": "2025-06-18",
      "tool_count": 2,
      "manifest": "14d372fe9bbf0a93b238f83b33c377dcdf41d5681823ef5d7d2441a3944328d4"
+    },
+    "4.9.2": {
+     "published": "2026-12-01T09:21:25.469Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.2",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "14d372fe9bbf0a93b238f83b33c377dcdf41d5681823ef5d7d2441a3944328d4"
+    },
+    "4.9.3": {
+     "published": "2026-12-03T11:09:07.446Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.3",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "14d372fe9bbf0a93b238f83b33c377dcdf41d5681823ef5d7d2441a3944328d4"
+    },
+    "4.9.4": {
+     "published": "2026-12-04T11:40:25.343Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.4",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "45d767aa54c5c7c5a4236084a03b934e99ac2b5fa48c99b7a88ceeedadab2bf7"
+    },
+    "4.9.5": {
+     "published": "2026-12-05T21:49:14.547Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.5",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "45d767aa54c5c7c5a4236084a03b934e99ac2b5fa48c99b7a88ceeedadab2bf7"
+    },
+    "4.9.6": {
+     "published": "2026-12-06T11:10:12.827Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.6",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "45d767aa54c5c7c5a4236084a03b934e99ac2b5fa48c99b7a88ceeedadab2bf7"
+    },
+    "4.9.7": {
+     "published": "2026-12-07T10:03:29.517Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.7",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
     }
    }
   },
@@ -4132,6 +4303,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 25,
      "manifest": "044ca1d6784864d624bb4400430a84ec2d04c3cfe951f6c992659b6990df751d"
+    },
+    "0.3.5": {
+     "published": "2026-12-03T16:59:17.173Z",
+     "outcome": "listed",
+     "server_name": "desktop-commander",
+     "server_version": "0.3.5",
+     "protocol_version": "2025-06-18",
+     "tool_count": 25,
+     "manifest": "044ca1d6784864d624bb4400430a84ec2d04c3cfe951f6c992659b6990df751d"
     }
    }
   },
@@ -4495,6 +4675,15 @@
      "outcome": "listed",
      "server_name": "chrome_devtools",
      "server_version": "1.14.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 33,
+     "manifest": "553eba12667335001777aa2e5d805def4a05ea60f6fa7ef8d47a743e3d43a8b1"
+    },
+    "1.15.0": {
+     "published": "2026-12-02T12:57:34.439Z",
+     "outcome": "listed",
+     "server_name": "chrome_devtools",
+     "server_version": "1.15.0",
      "protocol_version": "2025-06-18",
      "tool_count": 33,
      "manifest": "553eba12667335001777aa2e5d805def4a05ea60f6fa7ef8d47a743e3d43a8b1"
@@ -5960,6 +6149,24 @@
      "protocol_version": "2025-06-18",
      "tool_count": 23,
      "manifest": "49a11e75ef7b48ddc3a2a38848bf380530347a7d1945fbf76edbb4acd11d3842"
+    },
+    "4.2.4": {
+     "published": "2026-12-03T03:59:17.611Z",
+     "outcome": "listed",
+     "server_name": "kubernetes",
+     "server_version": "4.2.4",
+     "protocol_version": "2025-06-18",
+     "tool_count": 23,
+     "manifest": "ee6abda84037ebf9de464aa34dcc3807e31e84e2b851f63c2913c1799ce2bbbf"
+    },
+    "4.2.5": {
+     "published": "2026-12-07T05:16:21.521Z",
+     "outcome": "listed",
+     "server_name": "kubernetes",
+     "server_version": "4.2.5",
+     "protocol_version": "2025-06-18",
+     "tool_count": 23,
+     "manifest": "cb07ca6d378107c8b77076daaaf290938246231107c77970478dfdba67521063"
     }
    }
   },
