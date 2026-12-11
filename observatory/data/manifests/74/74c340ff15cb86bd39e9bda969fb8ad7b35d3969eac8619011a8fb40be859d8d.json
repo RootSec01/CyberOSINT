@@ -1,0 +1,7021 @@
+[
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/telephony-deploy",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read the current carrier state of one telephony call by call ID. dispatch_unknown needs inspection, not another call. Use omni_get_call for Omni session transcripts/recordings, get_amd_call for AMD decisions, and get_recap for Recap summaries.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "Telephony call ID returned by create_call or list_calls.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "calls_get",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Calls Get"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/telephony-deploy",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List carrier telephony calls (inbound and outbound) and normalized network outcomes before retrying a dispatch. Distinct from realtime Omni session logs (omni_list_calls), AMD decisions (list_amd_calls), and Recap records (list_recap_calls).",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "cursor": {
+     "description": "Last call id from the previous page. Tenant and project scoped.",
+     "type": "string"
+    },
+    "direction": {
+     "description": "Filter calls by direction: inbound or outbound.",
+     "enum": [
+      "inbound",
+      "outbound"
+     ],
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Maximum number of telephony calls to return per page (1 to 100, default 20).",
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "status": {
+     "description": "Filter calls by lifecycle status.",
+     "enum": [
+      "queued",
+      "dispatching",
+      "ringing",
+      "in_progress",
+      "completed",
+      "failed",
+      "canceled",
+      "dispatch_unknown"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "calls_list",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Calls List"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:run"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Stop a running Auto-Sim rehearsal early before the next wave begins while keeping completed wave results and accurate spend. Never credit-gated.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "session_id": {
+     "description": "Running Auto-Sim session_id to stop.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "session_id"
+   ],
+   "type": "object"
+  },
+  "name": "cancel_sim_auto",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:run"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Cancel Sim Auto"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "transcribe:jobs"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Cancel an in-progress or queued asynchronous transcription job by ID (requires transcribe:jobs). Idempotent on already completed, failed, or canceled jobs (returns the terminal job unchanged). Does not delete completed transcripts or uploaded source audio.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "Transcription job ID to cancel.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "cancel_transcription_job",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "transcribe:jobs"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Cancel Transcription Job"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/sim-scorecard",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Check whether a run allows releasing an exact suite_id, target_id, and revision. Returns allow and, when blocked, a reason: preview_run, run_in_progress, provenance_mismatch, no_valid_trials, or below_min_pass_rate. Places no calls.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "min_pass_rate_pct": {
+     "maximum": 100,
+     "minimum": 0,
+     "type": "number"
+    },
+    "revision": {
+     "description": "Expected git SHA or candidate revision.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "run_id": {
+     "description": "Completed simulation run_id.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "suite_id": {
+     "description": "Expected suite_id.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "target_id": {
+     "description": "Expected target_id.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "run_id",
+    "suite_id",
+    "target_id",
+    "revision"
+   ],
+   "type": "object"
+  },
+  "name": "check_sim_ci_gate",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Check Sim Ci Gate"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "amd:configure"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Set the PyAI AMD (answering-machine detection) operating point and webhook (POST /v1/amd/config; requires amd:configure). Read current settings first with get_amd_config. `aggressiveness` is one dial 0-1: near 0 is human-safe (never hang up on a person), near 1 fires 'machine' fast. The realtime detection itself is a Twilio Media Streams WebSocket (wss /v1/amd/stream), a one-line-TwiML drop-in, not an MCP tool.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "aggressiveness": {
+     "description": "Operating point 0-1 (default 0.25).",
+     "maximum": 1,
+     "minimum": 0,
+     "type": "number"
+    },
+    "webhook_url": {
+     "description": "https URL to POST amd.call.completed events to.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "configure_amd",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "amd:configure"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Configure AMD"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "trace:configure"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Upsert Trace compliance monitoring for one agent_id or the organization-wide default (omit body.agent_id). Destructive/operational impact: enabling rule_packs or guardrails changes live call handling according to guardrails.mode (warn logs only, modify redacts PII or injects disclosures, block suppresses output, human_handoff escalates). Always fail-open. Inspect current settings with get_trace_config first. Returns the stored config with its content etag. Requires trace:configure.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "description": "Per-agent Trace config (spec §5.1). May be wrapped as { agent_id, config } or sent raw.",
+     "properties": {
+      "agent_id": {
+       "description": "Agent to configure; omit for the org-wide default.",
+       "type": "string"
+      },
+      "channels": {
+       "default": [
+        "voice"
+       ],
+       "description": "Interaction channels to monitor: voice, text, or both.",
+       "items": {
+        "enum": [
+         "voice",
+         "text"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "enabled": {
+       "default": false,
+       "description": "Enable or disable inline Trace compliance monitoring for this scope.",
+       "type": "boolean"
+      },
+      "guardrails": {
+       "description": "Inline guardrails compiled into a synthesized rule pack (spec §5.1).",
+       "properties": {
+        "block_pii": {
+         "description": "Select the kinds of personally identifiable information Trace checks inline.",
+         "properties": {
+          "patterns": {
+           "description": "Deterministically-redactable PII (context-dependent PII like DOB is Tier-2, not inline).",
+           "items": {
+            "enum": [
+             "ssn",
+             "credit_card",
+             "email",
+             "us_phone"
+            ],
+            "type": "string"
+           },
+           "type": "array"
+          }
+         },
+         "type": "object"
+        },
+        "blocked_phrases": {
+         "description": "Phrases the agent must never say.",
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "fail_open": {
+         "default": true,
+         "description": "Trace down must never make a call worse, log 'unavailable' instead of blocking.",
+         "type": "boolean"
+        },
+        "inline_timeout_ms": {
+         "default": 10,
+         "description": "Inline budget; the in-process gate is ~14µs p99, far under this.",
+         "type": "number"
+        },
+        "mandatory_disclosures": {
+         "description": "Disclosures the agent must say, with optional timing requirements for each.",
+         "items": {
+          "properties": {
+           "required_within_seconds": {
+            "description": "Deadline in seconds; otherwise a 2-turn default applies.",
+            "type": "number"
+           },
+           "text": {
+            "description": "Phrase the agent must speak, e.g. an AI / recording disclosure.",
+            "type": "string"
+           },
+           "trigger": {
+            "description": "call_start = must appear on the first agent turn.",
+            "enum": [
+             "call_start",
+             "any"
+            ],
+            "type": "string"
+           }
+          },
+          "required": [
+           "text"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "mode": {
+         "default": "warn",
+         "description": "warn = log only (never blocks); modify = redact/inject; block = suppress; human_handoff = escalate.",
+         "enum": [
+          "warn",
+          "modify",
+          "block",
+          "human_handoff"
+         ],
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "rule_packs": {
+       "additionalProperties": {
+        "properties": {
+         "enabled": {
+          "description": "Whether this rule pack is enabled for this Trace configuration.",
+          "type": "boolean"
+         },
+         "version": {
+          "description": "Pin the rule pack to this version. Omit or set to null to leave it unpinned.",
+          "nullable": true,
+          "type": "string"
+         }
+        },
+        "type": "object"
+       },
+       "description": "Map of pack_id → { enabled, version }, e.g. { tcpa: { enabled: true } }.",
+       "type": "object"
+      }
+     },
+     "type": "object"
+    }
+   },
+   "required": [
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "configure_trace",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "trace:configure"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Configure Trace"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:session"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/agent-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Create a reusable voice Agent profile: persona, greeting, voice, language, tools and knowledge. Does not place a call. Use saved tool IDs; configure connection settings privately in the PyAI console. Never supply credentials.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "additionalProperties": false,
+     "description": "Writable agent fields. On update, present fields are set, `null` clears, absent fields are untouched.",
+     "properties": {
+      "ack_mode": {
+       "deprecated": true,
+       "description": "Deprecated compatibility field. Stored values are not applied to Omni runtime.",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "barge_sensitivity": {
+       "deprecated": true,
+       "description": "Deprecated compatibility field. Stored values are not applied to Omni runtime.",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "brain_model": {
+       "description": "Per-agent model selection. Omit for the platform default.",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "consent_line": {
+       "description": "Recording disclosure spoken before recording starts when `recordings_enabled` is true. Required for compliance when recordings are on and must contain a meaningful spoken phrase (at least 10 characters and 5 letters). Playback order: consent_line, then greeting, then conversation.",
+       "maxLength": 500,
+       "minLength": 10,
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "continuity": {
+       "description": "Reuse a tiny caller card on the next call when PyAI can resolve the caller (phone number or a signed customer id). The card is advisory — the agent may recall a name or open thread, and must not refund, book, or transfer from it. Default false.",
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "extraction_schema": {
+       "additionalProperties": true,
+       "description": "JSON Schema of fields to capture from each completed call's transcript. When set with extraction_webhook_url, PyAI runs a post-call extraction pass and POSTs the structured JSON to your webhook (signed with X-PyAI-Signature). Null disables extraction.",
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "extraction_webhook_url": {
+       "description": "HTTPS URL that receives the signed post-call extraction result (event `omni.call.extracted`). Requires extraction_schema. The call's agent is resolved from the connect-URL session_label when it equals this agent's id.",
+       "format": "uri",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "goals": {
+       "description": "Goal checklist for post-call outcome scoring (stored now; scoring ships with summaries).",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 20,
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "greeting": {
+       "description": "Greeting message, opening line spoken at turn 0 when a call connects (before the caller speaks). Stored on the agent profile; played automatically when connecting with `session_label={agent_id}`. May also be sent inline in the Omni `configure` frame.",
+       "maxLength": 1000,
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "greeting_variants": {
+       "description": "Approved opening-line variants. PyAI selects one for each newly resolved call profile; null or empty falls back to greeting. Recording consent is fixed and never rotated.",
+       "items": {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       "maxItems": 15,
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "idle_check_in": {
+       "description": "How patient the agent is before checking in on a silent caller (\"Sorry, are you still there?\"). `auto` checks in after a few seconds of silence; `patient` waits far longer, for callers who routinely think, read, or look something up mid-call; `off` disables the check-in entirely, so the agent stays silent until the caller speaks. When unset, most roles render `auto`; support agents render `patient`. Independent of `ack_mode`. May also be sent inline in the Omni `configure` frame, which wins for that session.",
+       "enum": [
+        "auto",
+        "patient",
+        "off",
+        null
+       ],
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "inherit_org_knowledgebases": {
+       "default": true,
+       "description": "When no knowledge bases are explicitly bound, inherit the organization's default knowledge bases. Set false to restrict retrieval to explicit agent bindings; an empty binding list then means no retrieval.",
+       "type": "boolean"
+      },
+      "keyterms": {
+       "deprecated": true,
+       "description": "Deprecated stored compatibility field. It does not affect speech recognition. Use `vocabulary`.",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 100,
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "language": {
+       "description": "Requested language for this Agent's Omni sessions. `null` or absent means `en`. Availability is staged: public serving includes `en`, `fr`, `es`, `hi`, `it`, `pt`, `ja`, and `ko`; `de` and the legacy `zh` alias fall back to English unless explicitly enabled with qualified endpoints. Canonical staged route identifiers are exposed in `x-staged-language-ids` for internal integration only and are rejected by the public control plane until qualified. Inspect the session's `configured.language_active` and `language_fallback` fields before assuming the requested language is active. See the Language support reference.",
+       "enum": [
+        "en",
+        "fr",
+        "es",
+        "de",
+        "hi",
+        "zh",
+        "it",
+        "pt",
+        "ja",
+        "ko",
+        null
+       ],
+       "type": [
+        "string",
+        "null"
+       ],
+       "x-staged-language-ids": [
+        "ht",
+        "zh-CN",
+        "ar-MSA",
+        "ar-Gulf"
+       ]
+      },
+      "metadata": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "description": "Up to 16 key/value annotations (keys ≤64 chars, values ≤512 chars).",
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "name": {
+       "description": "Display name. Required on create.",
+       "maxLength": 200,
+       "type": "string"
+      },
+      "persona_perspective": {
+       "description": "Which side of the call the persona is on. `agent` (default) means the persona is the business being called, so PyAI adds its conversation layer for handling a caller (capability honesty, handoffs, turn discipline). `caller` means the persona is the individual on the call instead, as in QA and simulation callers, mystery shopping, or training partners; PyAI drops that operator-voice layer so it cannot contradict an inverted persona. May also be sent inline in the Omni `configure` frame, which wins for that session.",
+       "enum": [
+        "agent",
+        "caller",
+        null
+       ],
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "persona_system_prompt": {
+       "description": "Customer-authored agent instructions: 8,000 Unicode characters by default, or 32,000 with an active monthly commitment plan. Read prompt_limit_characters on the agent for your allowance. Platform conversation and safety guidance is applied separately and does not count toward this allowance. This is a character limit, not a token count.",
+       "maxLength": 32000,
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "platform_guidance": {
+       "description": "Integration-owned setup guidance. Requires an explicitly enrolled server credential; ordinary customer keys receive 403. Separate from persona_system_prompt and its account allowance. Published before the customer instructions without truncation.",
+       "maxLength": 12000,
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "recordings_enabled": {
+       "description": "Enable stereo call recordings. Default false.",
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "role": {
+       "description": "Role archetype. Adds PyAI's role operating standard beneath your persona and derives the runtime mode (`receptionist`, `sales`, and `collections` enable their matching deterministic conversation guards; everything else runs the default mode). Your stored persona is unchanged and remains authoritative for identity and business policy. Null clears the role.",
+       "enum": [
+        "receptionist",
+        "support",
+        "sales",
+        "collections",
+        "ea",
+        "concierge",
+        "custom",
+        null
+       ],
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "tools": {
+       "description": "Replace bindings using saved tool IDs. Existing settings are preserved for retained bindings. Credentials and connection settings are not accepted through MCP.",
+       "items": {
+        "additionalProperties": false,
+        "properties": {
+         "enabled": {
+          "default": true,
+          "description": "Whether this bound tool is active on the Agent (default true).",
+          "type": "boolean"
+         },
+         "tool_id": {
+          "description": "ID of an existing tool. Configure its connection privately in the PyAI console.",
+          "type": "string"
+         }
+        },
+        "required": [
+         "tool_id"
+        ],
+        "type": "object"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "vocabulary": {
+       "description": "Optional custom vocabulary for this Agent's Omni speech recognition. A non-empty list is the opt-in. PyAI keeps at most five effective terms, with at most five words per term. It trims whitespace, deduplicates without regard to case while preserving the first spelling and order, and drops common-only phrases. Set `[]` or `null` to turn it off. The list is fixed when a session starts. Organization Hear vocabulary is never applied to Omni.",
+       "items": {
+        "maxLength": 64,
+        "minLength": 4,
+        "type": "string"
+       },
+       "maxItems": 5,
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "voice_id": {
+       "description": "A stock `voice_id`, one of its permanent `aliases` from `GET /v1/voices`, or a cloned voice id. Omni reports the canonical served stock id in `configured.voice_id`.",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "voice_instruct": {
+       "description": "Stored delivery direction for instruct-capable voice tiers. Current Omni routes support neutral delivery only: omit or set null for neutral speech. A saved custom value is rejected when configuring Omni; an inline empty `configure.voice_instruct` resets it to neutral for that session.",
+       "maxLength": 200,
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "type": "object"
+    }
+   },
+   "required": [
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "create_agent",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:session"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Create Agent"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "dub:render"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/dub-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Fetch audio from the user-authorized HTTPS source URL and start a translation and dubbing job. Accesses an external source and consumes usage. Keep job_id and poll get_dub_job; do not submit again after a timeout.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "source_lang": {
+     "description": "Source language from get_dub_capabilities.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "source_url": {
+     "format": "uri",
+     "pattern": "^https://",
+     "type": "string"
+    },
+    "target_lang": {
+     "description": "Target language from get_dub_capabilities.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "source_url",
+    "source_lang",
+    "target_lang"
+   ],
+   "type": "object"
+  },
+  "name": "create_dub",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "dub:render"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Create Dub"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "recap:create"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/trace-recap",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Submit speaker-labelled utterances and get a recap.call (POST /v1/recap/calls/{call_id}). Requires recap:create and Recap enabled. To poll with get_recap, also request recap:lookup.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "call_direction": {
+     "enum": [
+      "inbound",
+      "outbound"
+     ],
+     "type": "string"
+    },
+    "call_id": {
+     "description": "Stable id you will read back.",
+     "type": "string"
+    },
+    "customer_name": {
+     "type": "string"
+    },
+    "pack_id": {
+     "type": "string"
+    },
+    "utterances": {
+     "items": {
+      "properties": {
+       "duration_s": {
+        "type": "number"
+       },
+       "offset_s": {
+        "type": "number"
+       },
+       "speaker_role": {
+        "enum": [
+         "agent",
+         "customer"
+        ],
+        "type": "string"
+       },
+       "text": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "speaker_role",
+       "text",
+       "offset_s",
+       "duration_s"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "call_id",
+    "utterances"
+   ],
+   "type": "object"
+  },
+  "name": "create_recap",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "recap:create"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Create Recap"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:write"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/sim-arena",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Create a PyAI Omni target that copies another target's prompt, tools, and voice, so both can run the same suite in a benchmark.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "target_id": {
+     "description": "Registered target_id to copy.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "target_id"
+   ],
+   "type": "object"
+  },
+  "name": "create_sim_shadow_omni",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:write"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Create Sim Shadow Omni"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:write"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Create or save an explicit PyAI Sim test suite with custom caller scenarios, call conditions, and pass/fail assertions (POST /v1/sim/suites). Use generate_sim_suite to auto-draft a starter suite from a prompt, or create_sim_suite to save edited or bespoke scenarios directly. Places no calls and consumes no sim.minutes. Requires sim:write.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "allow_same_family_judge": {
+     "description": "Allow judging with the same model family as the tested agent (default false).",
+     "type": "boolean"
+    },
+    "default_judge_model": {
+     "description": "Optional judge model selector (default 'open:auto').",
+     "minLength": 1,
+     "type": "string"
+    },
+    "description": {
+     "description": "Optional summary of what this suite verifies (up to 600 characters).",
+     "minLength": 1,
+     "type": "string"
+    },
+    "id": {
+     "description": "Optional stable suite ID matching ^suite_[a-zA-Z0-9_-]{6,64}$.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "name": {
+     "description": "Human-readable suite name (1 to 160 characters).",
+     "minLength": 1,
+     "type": "string"
+    },
+    "scenarios": {
+     "description": "1 to 200 test scenarios defining simulated caller goals, conditions, and assertions.",
+     "items": {
+      "additionalProperties": true,
+      "properties": {
+       "assertions": {
+        "description": "Optional deterministic, audio, or semantic assertions evaluated on each call.",
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "category": {
+        "description": "Optional scenario category (for example, happy_path, edge_case, red_team, or regression).",
+        "minLength": 1,
+        "type": "string"
+       },
+       "chaos_profiles": {
+        "description": "Call-condition profile IDs from list_sim_profiles (defaults to ['clean']).",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "goal": {
+        "description": "What the simulated caller is trying to accomplish or test (1 to 2000 chars).",
+        "minLength": 1,
+        "type": "string"
+       },
+       "id": {
+        "description": "Optional stable scenario ID (up to 80 chars).",
+        "minLength": 1,
+        "type": "string"
+       },
+       "name": {
+        "description": "Optional scenario title (up to 160 chars).",
+        "minLength": 1,
+        "type": "string"
+       },
+       "persona": {
+        "additionalProperties": true,
+        "description": "Optional caller persona overrides (name, locale, speaking style).",
+        "type": "object"
+       }
+      },
+      "required": [
+       "goal"
+      ],
+      "type": "object"
+     },
+     "maxItems": 200,
+     "minItems": 1,
+     "type": "array"
+    },
+    "seed": {
+     "description": "Optional deterministic RNG seed (default 42).",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "name",
+    "scenarios"
+   ],
+   "type": "object"
+  },
+  "name": "create_sim_suite",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:write"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Create Sim Suite"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "trace:configure"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Create a workspace Trace compliance rule pack. This creates persistent configuration.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "description": "An authored rule pack in the Trace DSL (rule_pack_schema.json).",
+     "properties": {
+      "jurisdiction": {
+       "type": "string"
+      },
+      "legal_status": {
+       "description": "Provenance / attorney-curation status.",
+       "type": "string"
+      },
+      "pack_id": {
+       "pattern": "^[a-z0-9_]+$",
+       "type": "string"
+      },
+      "rules": {
+       "items": {
+        "type": "object"
+       },
+       "minItems": 1,
+       "type": "array"
+      },
+      "version": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "pack_id",
+      "version",
+      "rules"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "create_trace_rule_pack",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "trace:configure"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Create Trace Rule Pack"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "transcribe:jobs"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Submit an async speech-to-text job for an audio URL (https). Returns a job_id; poll with get_transcription_job. Supports diarization.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "audio_url": "https://media.example.invalid/authorized-call.wav",
+     "diarize": true
+    }
+   ],
+   "properties": {
+    "audio_url": {
+     "description": "https URL of the audio to transcribe.",
+     "type": "string"
+    },
+    "call_direction": {
+     "enum": [
+      "inbound",
+      "outbound"
+     ],
+     "type": "string"
+    },
+    "call_id": {
+     "description": "Stable id for the post-call Recap. Defaults to the job id.",
+     "type": "string"
+    },
+    "channel": {
+     "description": "Dual-channel (stereo) per-channel speakers.",
+     "type": "boolean"
+    },
+    "customer_name": {
+     "type": "string"
+    },
+    "diarize": {
+     "description": "Single-track speaker diarization.",
+     "type": "boolean"
+    },
+    "model": {
+     "type": "string"
+    },
+    "output_formats": {
+     "description": "Defaults to [json].",
+     "items": {
+      "enum": [
+       "json",
+       "srt",
+       "vtt"
+      ],
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "pack_id": {
+     "description": "Optional Recap pack (default sales_outbound).",
+     "type": "string"
+    },
+    "transcription_language": {
+     "description": "Spoken-language hint applied to every channel, chunk and speech span. Omit for automatic detection. Independent of the Recap summary language.",
+     "enum": [
+      "en",
+      "es",
+      "fr",
+      "de",
+      "hi",
+      "it",
+      "pt",
+      "nl",
+      "zh",
+      "yue",
+      "ar",
+      "id",
+      "ko",
+      "th",
+      "vi",
+      "ja",
+      "tr",
+      "ms",
+      "sv",
+      "da",
+      "fi",
+      "pl",
+      "cs",
+      "fil",
+      "fa",
+      "el",
+      "hu",
+      "mk",
+      "ro"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "audio_url"
+   ],
+   "type": "object"
+  },
+  "name": "create_transcription_job",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "transcribe:jobs"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Create Transcription Job"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:session"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Permanently delete a saved voice Agent profile by ID (requires omni:session and confirm=true after explicit user approval). Read the profile with get_agent first; unbind any phone numbers referencing this Agent before deleting.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "confirm": {
+     "default": false,
+     "description": "Set true only after the user explicitly approves this action.",
+     "type": "boolean"
+    },
+    "id": {
+     "description": "Saved Agent profile ID to delete.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "delete_agent",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:session"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Delete Agent"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read-only, zero-usage support diagnostics ($0, never credit-gated). Use this FIRST before open_support_ticket to inspect live status.pyai.com health, active project posture (scopes, credit gate, caps), specific error codes (e.g. origin_not_allowed, credit_exhausted, unsupported_tool_transport), widget origin mismatches, or job_id status. Does not create a ticket.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "agent_id": {
+     "description": "Optional agent_id to validate widget allowed origins against origin_url.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "error_code": {
+     "description": "Optional PyAI error code such as credit_exhausted, origin_not_allowed, or insufficient_scope.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "http_status": {
+     "description": "Optional HTTP status code received.",
+     "maximum": 599,
+     "minimum": 400,
+     "type": "integer"
+    },
+    "job_id": {
+     "description": "Optional transcription/dub/cast job_id to inspect.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "origin_url": {
+     "description": "Optional browser page URL to test against the agent widget's allowed origins.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "diagnose_issue",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Diagnose PyAI API issue"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "cast:render"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/cast-director",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Turn a narration script into directed Cast lines before rendering. Consumes usage.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "properties": {
+      "text": {
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "direct_cast_script",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "cast:render"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Direct Cast Script"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Find the right PyAI tools and a short recipe for speech, STT, LiveKit or Pipecat integration, voice agents, compliance, summaries, dubbing or narration. No credentials or usage.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "query": "Show the embed for my published website voice widget"
+    }
+   ],
+   "properties": {
+    "query": {
+     "description": "Product, framework or task, e.g. “LiveKit”, “Pipecat integration”, “translate audio”, “voice agent”, “TTS”.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "task": {
+     "description": "Alias for query. If both are supplied, they must match after trimming.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "discover_tools",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Discover Tools"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "widgets:manage"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/agent-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Save an unpublished website voice widget for a saved agent in the connected project. Specify the exact HTTPS origin and both daily session limits. The hosted widget sends visitor microphone audio to PyAI. Its session quotas cannot enforce a hard total spending cap. To replace a draft, first preview it and pass its expected_revision. A published widget cannot be edited here.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "additionalProperties": false,
+     "properties": {
+      "daily_session_limit": {
+       "description": "Maximum visitor sessions per UTC day for the widget. This is a session count, not a spending limit.",
+       "maximum": 10000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "expected_revision": {
+       "description": "Opaque revision from the latest preview. Required to replace a changed draft.",
+       "pattern": "^[a-f0-9]{64}$",
+       "type": "string"
+      },
+      "ip_daily_session_limit": {
+       "description": "Maximum visitor sessions per IP per UTC day.",
+       "maximum": 1000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "origin": {
+       "description": "Exact HTTPS origin, including any non-default port. No wildcard, path, query, fragment or credentials.",
+       "format": "uri",
+       "pattern": "^https://",
+       "type": "string"
+      }
+     },
+     "required": [
+      "origin",
+      "daily_session_limit",
+      "ip_daily_session_limit"
+     ],
+     "type": "object"
+    },
+    "id": {
+     "description": "Saved agent ID in the authenticated project.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "draft_website_widget",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "widgets:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Draft Website Widget"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "recap:configure"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Enable Recap for the key's org (PUT /v1/recap/config). Sandbox keys already mint with Recap on; call this to set a webhook or pack, or to enable Recap on a signup/live key. Requires recap:configure.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "default_pack_id": {
+     "description": "Defaults to sales_outbound.",
+     "type": "string"
+    },
+    "enabled": {
+     "description": "Defaults to true.",
+     "type": "boolean"
+    },
+    "webhook_url": {
+     "description": "https URL for recap.complete events.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "enable_recap",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "recap:configure"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Enable Recap"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:write"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Generate a starter test suite from a registered target or a system prompt: an ordinary request, everyday edge cases (the caller corrects a detail, an unclear request, asking for a person, an off-topic question), noisy and poor-network calls, and adversarial callers. Edit it before running.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "agent_name": {
+     "description": "Agent name when generating from raw prompt.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "include_red_team": {
+     "description": "Include adversarial callers who try prompt injection or skipping verification (default true).",
+     "type": "boolean"
+    },
+    "system_prompt": {
+     "description": "Agent system prompt when generating without target_id.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "target_id": {
+     "description": "Optional registered target_id to pull prompt and tools from.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "generate_sim_suite",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:write"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Generate Sim Suite"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:session"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/agent-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read a saved voice Agent profile and its current configuration.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "Agent id, e.g. `agent_7f3a…`.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "get_agent",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:session"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Agent"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "amd:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Get one PyAI answering-machine detection (AMD) decision by call_id (GET /v1/amd/calls/{id}; requires amd:read): who/what answered, with the reason. For carrier call state use calls_get; for Omni transcripts use omni_get_call; for Recap summaries use get_recap.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "call_id": {
+     "description": "The call id the decision was recorded under.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "call_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_amd_call",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "amd:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get AMD Call"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "amd:configure"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read the organization's current answering-machine detection (AMD) operating point (aggressiveness 0 to 1) and webhook URL before updating with configure_amd. Requires amd:configure.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_amd_config",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "amd:configure"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get AMD Config"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "cast:render"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/speak-player",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Retrieve completed Cast narration as playable audio or a download.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "job_id": {
+     "description": "The ID returned by the original submission; do not invent one.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "job_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_cast_audio",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "cast:render"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Cast Audio"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "cast:render"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Discover Cast voices, emotions, formats and supported rendering capabilities.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {}
+   ],
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_cast_capabilities",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "cast:render"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Cast Capabilities"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "cast:render"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/cast-director",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Check a durable Cast render job. Preserve the original job ID.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "job_id": {
+     "description": "The ID returned by the original submission; do not invent one.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "job_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_cast_render",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "cast:render"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Cast Render"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "dub:render"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/speak-player",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Retrieve completed dubbed audio as a playable result or download. Call only when get_dub_job reports done.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "job_id": {
+     "description": "The ID returned by the original submission; do not invent one.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "job_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_dub_audio",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "dub:render"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Dub Audio"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read currently supported Dub input and output languages before submitting a translation.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {}
+   ],
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_dub_capabilities",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Dub Capabilities"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "dub:render"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/dub-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Retrieve the status and available results of an existing dubbing job by job_id. This read does not start or repeat a job. Poll pending/processing states without resubmitting.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "job_id": {
+     "description": "The ID returned by the original submission; do not invent one.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "job_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_dub_job",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "dub:render"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get dubbing job status"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "recap:lookup"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/trace-recap",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read one post-call Recap summary by call_id (GET /v1/recap/calls/{call_id}; requires recap:lookup and Recap enabled). Distinct from omni_get_summary (realtime Omni session summary) and calls_get (telephony dispatch state). When complete, `record` is recap.record.v1 (tldr, summary, action_items, disposition, next_steps, talk_ratio, signals, fields).",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "call_id": {
+     "description": "The call_id passed to create_recap or the Hear job.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "call_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_recap",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "recap:lookup"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Recap"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "recap:configure"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read Recap summarization configuration before changing it.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_recap_config",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "recap:configure"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Recap Config"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read an Auto-Sim rehearsal session (live storyboard steps, per-wave pass rates, spent_usd vs budget cap, exit_reason, verdict, top findings, and suggested_prompt_edits). Poll while status is 'running'.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "session_id": {
+     "description": "Auto-Sim session_id returned by run_sim_auto.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "session_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_sim_auto",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Sim Auto"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/sim-arena",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read a benchmark report. Poll while status is 'running'.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "benchmark_id": {
+     "description": "Benchmark ID returned by run_sim_benchmark.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "benchmark_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_sim_benchmark",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Sim Benchmark"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read a hosted load campaign report (latency P50/P95/P99, soak drift, per-condition pass rates, SLO checks, and error_breakdown). Poll while status is 'running'.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "campaign_id": {
+     "description": "Campaign ID returned by run_sim_load_campaign.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "campaign_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_sim_load_campaign",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Sim Load Campaign"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/sim-scorecard",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read a run: its status, every call with transcript and check results, the conditions each call experienced, and why calls failed. Poll while status is 'running'.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "run_id": {
+     "description": "Run ID returned by run_sim_suite.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "run_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_sim_run",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Sim Run"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read one Elastic SIP Trunk configuration (direction, origination URIs, IP ACL CIDRs, TLS+SRTP posture, and concurrency limit) by trunk ID. Requires telephony:manage.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "Elastic SIP Trunk ID.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "get_sip_trunk",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get SIP Trunk"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Return a concise, correct quickstart for building with PyAI (auth, SDK install, TTS/STT/realtime snippets, error handling). No key or network needed, read this before writing PyAI code so you use the right endpoints and the official SDK.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {}
+   ],
+   "properties": {},
+   "type": "object"
+  },
+  "name": "get_started",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Started"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "trace:configure"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read Trace call-compliance configuration for a specific agent_id or omit agent_id to read the organization-wide default. When unconfigured, returns the safe default (enabled=false, mode=warn, fail_open=true) along with etag, updated_at, and nested config. Requires trace:configure scope (same permission as writes); read-only and makes no changes.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "agent_id": {
+     "description": "Agent to read config for; omit for the org default.",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_trace_config",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "trace:configure"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Trace Config"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "trace:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/trace-recap",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read aggregate compliance exposure for the workspace.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "window_days": {
+     "default": 30,
+     "description": "Trailing window in days.",
+     "maximum": 365,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_trace_exposure",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "trace:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Trace Exposure"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "trace:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/trace-recap",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read one monitored interaction's complete compliance scorecard, cited regulations, redactions, audit_hash, and timeline evidence by interaction/call ID. Requires trace:read.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "The call_id.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "get_trace_interaction",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "trace:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Trace Interaction"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "trace:configure"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read one Trace compliance rule pack and its authored DSL rules by pack_id (for example, tcpa). Pass optional version to pin a specific release, or omit for the latest active version. Requires trace:configure.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "The pack_id, e.g. `tcpa`.",
+     "type": "string"
+    },
+    "version": {
+     "description": "Pin a specific version; omit for the latest active.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "get_trace_rule_pack",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "trace:configure"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Trace Rule Pack"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "transcribe:jobs"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/hear-transcript",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Get the status + result of a transcription job by id.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "job_id": "replace-with-returned-job-id"
+    }
+   ],
+   "properties": {
+    "job_id": {
+     "description": "The job_id from create_transcription_job.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "job_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_transcription_job",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "transcribe:jobs"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Get Transcription Job"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Request idempotent termination of an active telephony call by ID (requires telephony:manage). Omit body.user_id to end the entire call; pass body.user_id to end only that human browser participant's leg. Returns 202 acknowledgment; poll calls_get to confirm terminal state.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "description": "Optional call termination scope payload.",
+     "properties": {
+      "user_id": {
+       "description": "Optional human browser actor ID to end only that participant's leg; omit for a full-call stop.",
+       "maxLength": 200,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "id": {
+     "description": "Telephony call ID to terminate.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "hangup_call",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Hangup Call"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:session"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/agent-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List saved voice Agent profiles before creating or changing one.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {}
+   ],
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_agents",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:session"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Agents"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "amd:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List recent PyAI answering-machine detection (AMD) decisions (GET /v1/amd/calls; requires amd:read). Distinct from telephony carrier dispatches (calls_list), Omni sessions (omni_list_calls), and Recap summaries (list_recap_calls). Each carries answered_by (human/voicemail/ivr/screening/sit_invalid/...), answered_by_twilio (Twilio's enum, for routing parity), confidence, decision_ms, and the word-level reason.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "limit": {
+     "description": "Max results (1-100, default 20).",
+     "type": "number"
+    },
+    "session_label": {
+     "description": "Filter by the opaque connect-URL/TwiML tag.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "list_amd_calls",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "amd:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List AMD Calls"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List the available PyAI models (catalog). No arguments.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {}
+   ],
+   "properties": {},
+   "type": "object"
+  },
+  "name": "list_models",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Models"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "widgets:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/agent-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Look up published managed website voice widgets in the connected project without an agent ID. Read their public embed snippets, exact origins and effective daily session limits. Follow next_cursor while has_more before concluding no match. Ask which widget if multiple match. This read does not create a widget or start a session.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "limit": 5
+    }
+   ],
+   "properties": {
+    "cursor": {
+     "description": "Pass next_cursor from the previous page.",
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_published_website_widgets",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "widgets:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Published Website Widgets"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "recap:lookup"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/trace-recap",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List existing post-call Recap summary records for the organization (GET /v1/recap/calls; requires recap:lookup and Recap enabled). Distinct from telephony dispatches (calls_list), Omni sessions (omni_list_calls), and AMD decisions (list_amd_calls).",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "limit": 5,
+     "status": "complete"
+    }
+   ],
+   "properties": {
+    "limit": {
+     "description": "Max results (1-100, default 20).",
+     "type": "number"
+    },
+    "status": {
+     "description": "Optional Recap processing status filter.",
+     "enum": [
+      "pending",
+      "processing",
+      "complete",
+      "failed"
+     ],
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "list_recap_calls",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "recap:lookup"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Recap Calls"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List stored external provider credentials for PyAI Sim (returns credential IDs, names, providers, and 4-character suffix hints only; plaintext secrets are never exposed). Raw third-party API secrets are intentionally never accepted over MCP chat; add or delete external provider credentials privately in the PyAI Console (https://console.pyai.com/sim). Read-only; no usage consumed.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_sim_credentials",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Sim Credentials"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List the call conditions a Sim run can use: clean (an ordinary call) plus built-in and custom conditions such as background noise, a weak cell connection, speakerphone echo, an impatient caller, or slow and failing tools. Read-only; no usage consumed.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_sim_profiles",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Sim Profiles"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List recent PyAI Sim suite runs in this organization (run IDs, statuses, pass rates, target IDs, and revisions) so you can inspect results with get_sim_run or pass a run_id to check_sim_ci_gate. Read-only; no usage consumed. Requires sim:read.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_sim_runs",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Sim Runs"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List saved PyAI Sim test suites in this organization (suite IDs, names, scenario counts, and judge defaults) before running a suite or benchmark. Read-only; no usage consumed. Requires sim:read.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_sim_suites",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Sim Suites"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List voice agent targets registered for PyAI Sim testing in this organization (IDs, names, providers, agent_id/endpoint metadata, and revisions). Read-only; no usage consumed. Requires sim:read.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_sim_targets",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Sim Targets"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "trace:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List async Tier-2 semantic compliance findings (model-judged advisory signals such as hallucination, brand tone, or indirect opt-out), newest first with cursor pagination (default limit 20, max 100; pass next_cursor while has_more is true). Filter by check_id, action (flag, preempt_next, escalate), severity (low, medium, high, critical), or interaction_id. Distinct from deterministic Tier-0 rule violations in list_trace_violations. Findings are signals for review, not legal determinations. Requires trace:read.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "limit": 5,
+     "severity": "high"
+    }
+   ],
+   "properties": {
+    "action": {
+     "description": "Filter by recommended review action: flag, preempt_next, or escalate.",
+     "enum": [
+      "flag",
+      "preempt_next",
+      "escalate"
+     ],
+     "type": "string"
+    },
+    "check_id": {
+     "description": "Filter by semantic check identifier (for example, hallucination, brand_tone, or indirect_opt_out).",
+     "type": "string"
+    },
+    "cursor": {
+     "description": "Opaque next_cursor from the previous page for keyset pagination.",
+     "type": "string"
+    },
+    "interaction_id": {
+     "description": "Filter findings to one monitored interaction or call ID.",
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Maximum number of finding records to return per page (1 to 100, default 20).",
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "severity": {
+     "description": "Filter findings by severity level: low, medium, high, or critical.",
+     "enum": [
+      "low",
+      "medium",
+      "high",
+      "critical"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_trace_findings",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "trace:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Trace Findings"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "trace:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/trace-recap",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List monitored call compliance scorecards (Tier-0 deterministic evaluations), newest first, with keyset pagination (default limit 20, max 100; pass returned next_cursor while has_more is true). Filter by verdict (PASS, WARN, FAIL) or agent_id. Returns { object: 'list', data, has_more, next_cursor }; inspect one call's full evidence with get_trace_interaction. Requires trace:read.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "agent_id": {
+     "description": "Filter scorecards to a single PyAI Agent ID.",
+     "type": "string"
+    },
+    "cursor": {
+     "description": "Opaque next_cursor from the previous page to fetch older interactions.",
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Maximum number of interaction scorecards to return per page (1 to 100, default 20).",
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "verdict": {
+     "description": "Filter scorecards by overall compliance verdict: PASS, WARN, or FAIL.",
+     "enum": [
+      "PASS",
+      "WARN",
+      "FAIL"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_trace_interactions",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "trace:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Trace Interactions"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "trace:configure"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List built-in Trace compliance rule packs (TCPA, HIPAA, PII, brand-voice) and custom workspace packs before enabling monitoring. Requires trace:configure.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_trace_rule_packs",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "trace:configure"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Trace Rule Packs"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "trace:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/trace-recap",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List fired deterministic Tier-0 compliance rule violations across monitored scorecards, newest first with cursor pagination (default limit 20, max 100; pass next_cursor while has_more is true). Filter by rule_id, severity (low, medium, high, critical), or interaction_id. Returns { object: 'list', data, has_more, next_cursor } with rule citations and call references. Distinct from async semantic findings in list_trace_findings. Requires trace:read.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "limit": 5
+    }
+   ],
+   "properties": {
+    "cursor": {
+     "description": "Opaque next_cursor from the previous page for keyset pagination.",
+     "type": "string"
+    },
+    "interaction_id": {
+     "description": "Filter violations to one monitored interaction or call ID.",
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Maximum number of violation records to return per page (1 to 100, default 20).",
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "rule_id": {
+     "description": "Filter by deterministic compliance rule ID (for example, tcpa_recording_disclosure).",
+     "type": "string"
+    },
+    "severity": {
+     "description": "Filter violations by severity level: low, medium, high, or critical.",
+     "enum": [
+      "low",
+      "medium",
+      "high",
+      "critical"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_trace_violations",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "trace:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Trace Violations"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "transcribe:jobs"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Find existing audio processing and transcription jobs before submitting duplicates.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "limit": 5
+    }
+   ],
+   "properties": {
+    "cursor": {
+     "description": "Opaque token from a previous page's `next_cursor`. Omit for the first page.",
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Max items to return (1-100).",
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_transcription_jobs",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "transcribe:jobs"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Transcription Jobs"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/voice-picker",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Browse stock and saved designed voices. Filter stock voices by spoken language, accent/locale, gender or product. Prefer a locale for a regional accent. If no matching voice is listed, explain the gap before offering alternatives.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "language": "en",
+     "product": "speak",
+     "region": "en-GB"
+    }
+   ],
+   "properties": {
+    "gender": {
+     "description": "Filter by voice gender (e.g. female, male).",
+     "type": "string"
+    },
+    "language": {
+     "description": "Spoken language code, e.g. en, es or fr. Combine with region for an accent.",
+     "pattern": "^[A-Za-z]{2,3}$",
+     "type": "string"
+    },
+    "product": {
+     "description": "Use speak for prerecorded speech and omni for a live voice agent.",
+     "enum": [
+      "speak",
+      "omni"
+     ],
+     "type": "string"
+    },
+    "region": {
+     "description": "Requested accent or locale, e.g. en-US, en-GB, en-AU, es-MX or fr-CA. Use the requested locale even if availability is unknown.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "list_voices",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List Voices"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/trace-recap",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read one realtime Omni session's transcript, recording availability, and summary by omni call_id. For outbound telephony dispatch status use calls_get (then follow artifacts.omni_call_id here); for AMD use get_amd_call; for Recap use get_recap.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "call_id": {
+     "description": "Stable opaque PyAI-owned call identifier. Use it unchanged across every Omni call sub-resource.",
+     "pattern": "^ocl_[A-Za-z0-9]{20}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "call_id"
+   ],
+   "type": "object"
+  },
+  "name": "omni_get_call",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Omni Get Call"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Get the canonical authenticated recording resource URL. Requires response=url. This URL is not public playable audio; recording must have been enabled.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "call_id": {
+     "description": "Stable opaque PyAI-owned call identifier. Use it unchanged across every Omni call sub-resource.",
+     "pattern": "^ocl_[A-Za-z0-9]{20}$",
+     "type": "string"
+    },
+    "response": {
+     "description": "Set to `url` to return the canonical authenticated PyAI recording resource as JSON.",
+     "enum": [
+      "url"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "call_id",
+    "response"
+   ],
+   "type": "object"
+  },
+  "name": "omni_get_recording",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Omni Get Recording"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read the structured summary attached to an Omni realtime session when generated; a missing summary is not an empty result. For post-call Recap summaries submitted via create_recap or Hear jobs, use get_recap.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "call_id": {
+     "description": "Stable opaque PyAI-owned call identifier. Use it unchanged across every Omni call sub-resource.",
+     "pattern": "^ocl_[A-Za-z0-9]{20}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "call_id"
+   ],
+   "type": "object"
+  },
+  "name": "omni_get_summary",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Omni Get Summary"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:read"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read the complete Omni call transcript through the authenticated API.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "call_id": {
+     "description": "Stable opaque PyAI-owned call identifier. Use it unchanged across every Omni call sub-resource.",
+     "pattern": "^ocl_[A-Za-z0-9]{20}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "call_id"
+   ],
+   "type": "object"
+  },
+  "name": "omni_get_transcript",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Omni Get Transcript"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/trace-recap",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List realtime Omni voice sessions (including inbound calls), separate from outbound telephony dispatches (calls_list), AMD decisions (list_amd_calls), and Recap summaries (list_recap_calls). Filter by session_label and preserve each returned call_id.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "cursor": {
+     "description": "Pass the previous page's `next_cursor`.",
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "session_label": {
+     "description": "Only calls connected with this opaque session tag.",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "omni_list_calls",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Omni List Calls"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Create a persistent support escalation ticket routed to PyAI human engineering (support@pyai.com) AFTER diagnose_issue cannot resolve the problem. Automatically redacts any accidentally included API keys or secrets and attaches a read-only diagnostics snapshot. Never pass raw API keys; do not call for routine troubleshooting.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "contact_email": {
+     "description": "Optional email address for human follow-up.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "description": {
+     "description": "What you tried, observed error, and expected behavior (never include raw API keys).",
+     "minLength": 1,
+     "type": "string"
+    },
+    "error_code": {
+     "description": "Optional error code.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "Optional idempotency key to prevent duplicate tickets on retry.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "job_id": {
+     "description": "Optional job ID.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "request_id": {
+     "description": "Optional request ID from the failed API response.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "severity": {
+     "description": "Issue severity (default normal).",
+     "enum": [
+      "normal",
+      "high",
+      "critical"
+     ],
+     "type": "string"
+    },
+    "subject": {
+     "description": "Short summary of the issue (1..200 chars).",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "subject",
+    "description"
+   ],
+   "type": "object"
+  },
+  "name": "open_support_ticket",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Open PyAI support ticket"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Fetch live API operation discovery with a SHA-256 digest. Supply path and method for one operation and its referenced schemas, or include_document=true for the entire contract. Pin sha256 to detect contract drift. No API key required.",
+  "input_schema": {
+   "additionalProperties": false,
+   "dependencies": {
+    "method": [
+     "path"
+    ]
+   },
+   "examples": [
+    {
+     "method": "post",
+     "path": "/v1/transcription/jobs"
+    }
+   ],
+   "properties": {
+    "include_document": {
+     "default": false,
+     "type": "boolean"
+    },
+    "method": {
+     "enum": [
+      "get",
+      "post",
+      "put",
+      "patch",
+      "delete",
+      "head",
+      "options"
+     ],
+     "type": "string"
+    },
+    "path": {
+     "pattern": "^/",
+     "type": "string"
+    },
+    "sha256": {
+     "pattern": "^[a-f0-9]{64}$",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "openapi_get",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Openapi Get"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "cast:render"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/cast-director",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Generate one directed Cast line. Consumes usage. Check get_cast_capabilities for supported voice, emotion and intensity.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "emotion": {
+     "description": "Supported emotion.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "intensity": {
+     "anyOf": [
+      {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "enum": [
+        "subtle",
+        "balanced",
+        "bold",
+        "low",
+        "med",
+        "high"
+       ],
+       "type": "string"
+      }
+     ],
+     "description": "Use a tier from Cast capabilities: subtle, balanced or bold; or a number from 0 to 1. Legacy low/med/high aliases are normalized by MCP."
+    },
+    "text": {
+     "description": "Narration text.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "voice": {
+     "description": "A supported Cast voice.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "text",
+    "voice",
+    "emotion",
+    "intensity"
+   ],
+   "type": "object"
+  },
+  "name": "preview_cast_line",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "cast:render"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Preview Cast Line"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "widgets:read"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/agent-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read the saved managed website voice widget for this agent. Show its project, exact origins, session limits, status, embed snippet, readiness and revision before asking to publish. Does not publish or start a session.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "Saved agent ID in the authenticated project.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "preview_website_widget",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "widgets:read"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Preview Website Widget"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:write"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Turn a reviewed PyAI Trace finding into a regression suite. Sim writes a fictional caller for it; no recording or customer details are copied.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "call_id": {
+     "description": "Source Trace call_id.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "expected_phrase": {
+     "description": "Optional required phrase the agent must speak.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "forbidden_phrase": {
+     "description": "Optional forbidden phrase the agent must avoid.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "rule_id": {
+     "description": "Fired Trace rule_id to guard against regression.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "call_id",
+    "rule_id"
+   ],
+   "type": "object"
+  },
+  "name": "promote_trace_to_sim",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:write"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Promote Trace To Sim"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "widgets:manage"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/agent-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Publish the managed website voice widget only after the user explicitly approves the displayed project, origins, limits and embed for that exact preview revision. Set body.approved=true and pass body.revision. Return the snippet verbatim. The hosted widget sends visitor microphone audio to PyAI. Sessions may consume project credit and session quotas cannot enforce a hard total spending cap. After an uncertain result, preview the widget before any further action.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "additionalProperties": false,
+     "properties": {
+      "approved": {
+       "const": true,
+       "description": "Set only after the user explicitly approves the displayed preview.",
+       "type": "boolean"
+      },
+      "revision": {
+       "description": "Opaque revision from that approved preview.",
+       "pattern": "^[a-f0-9]{64}$",
+       "type": "string"
+      }
+     },
+     "required": [
+      "approved",
+      "revision"
+     ],
+     "type": "object"
+    },
+    "id": {
+     "description": "Saved agent ID in the authenticated project.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "publish_website_widget",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "widgets:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Publish Website Widget"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:write"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Register a voice agent to test. For a PyAI agent use provider pyai_omni with its agent_id: Sim calls it with single-use session credentials and stores no key. For ElevenLabs ConvAI (elevenlabs), OpenAI Realtime (openai_realtime), or an authenticated custom WebSocket (custom_ws), attach a saved credential_id from list_sim_credentials. in_process_mock is a built-in demo agent. Targets without a live connection return unbilled modeled previews. Never pass raw API keys.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "agent_id": {
+     "description": "Agent ID (PyAI /v1/agents ID for pyai_omni, or provider agent ID for elevenlabs).",
+     "minLength": 1,
+     "type": "string"
+    },
+    "credential_id": {
+     "description": "Optional saved credential ID from list_sim_credentials matching this target's provider.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "endpoint_url": {
+     "description": "Optional WSS/HTTPS endpoint URL.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "id": {
+     "description": "Optional stable target slug (2-80 chars).",
+     "minLength": 1,
+     "type": "string"
+    },
+    "name": {
+     "description": "Human-readable target name.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "phone_number": {
+     "description": "Optional E.164 QA phone number.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "provider": {
+     "enum": [
+      "pyai_omni",
+      "retell",
+      "vapi",
+      "elevenlabs",
+      "livekit",
+      "pipecat",
+      "openai_realtime",
+      "gemini_live",
+      "custom_ws",
+      "sip",
+      "pstn",
+      "in_process_mock"
+     ],
+     "type": "string"
+    },
+    "revision": {
+     "description": "Candidate build SHA or version tag.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "sip_uri": {
+     "description": "Optional SIP/SIPS URI.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "synced_prompt": {
+     "description": "Optional system prompt, used for openai_realtime, suite generation, and PyAI Omni copies.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "provider"
+   ],
+   "type": "object"
+  },
+  "name": "register_sim_target",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:write"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Register Sim Target"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "cast:render"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/cast-director",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Submit script text or directed lines using one top-level voice from get_cast_capabilities for the entire render. Per-line voices and a console project are not required or supported inputs. Returns a job; preserve its ID, poll get_cast_render and retrieve get_cast_audio when done. Consumes usage; do not resubmit on timeout.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "anyOf": [
+      {
+       "required": [
+        "script"
+       ]
+      },
+      {
+       "required": [
+        "lines"
+       ]
+      }
+     ],
+     "properties": {
+      "lines": {
+       "items": {
+        "properties": {
+         "emotion": {
+          "minLength": 1,
+          "type": "string"
+         },
+         "intensity": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "text": {
+          "minLength": 1,
+          "type": "string"
+         }
+        },
+        "required": [
+         "text",
+         "emotion",
+         "intensity"
+        ],
+        "type": "object"
+       },
+       "minItems": 1,
+       "type": "array"
+      },
+      "script": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "steps": {
+       "minimum": 1,
+       "type": "integer"
+      },
+      "voice": {
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "voice"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "render_cast",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "cast:render"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Render Cast"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:run"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Start a bounded, goal-driven Auto-Sim rehearsal from a plain-English goal. Sim designs realistic callers, runs up to 1 to 3 aimed waves under hard server-enforced caps (quick: 6 calls / $0.60, standard: 16 calls / $1.50, thorough: 30 calls / $3.00, custom: 2..40 calls / $0.25..$10.00), drills into Wave 1 failures automatically, and returns a coaching verdict plus copy-ready prompt tweaks without editing live agents. Pass idempotency_key to prevent duplicates; poll get_sim_auto while status is 'running'. Consumes sim.minutes ($0.10/min digital) for completed valid calls.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "goal": {
+     "description": "Plain-English description of what you want the voice agent to handle well (3 to 1000 chars).",
+     "minLength": 1,
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "Optional idempotency key so retries return the same Auto-Sim session.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "max_budget_usd": {
+     "description": "Optional hard USD spend cap (clamped $0.25..$10.00).",
+     "maximum": 10,
+     "minimum": 0.25,
+     "type": "number"
+    },
+    "max_calls": {
+     "description": "Optional max total calls across all waves (clamped 2..40).",
+     "maximum": 40,
+     "minimum": 2,
+     "type": "number"
+    },
+    "max_waves": {
+     "description": "Optional max aimed waves (1..3).",
+     "maximum": 3,
+     "minimum": 1,
+     "type": "number"
+    },
+    "scale": {
+     "description": "Preset call & spend cap (default standard: up to 16 calls / $1.50).",
+     "enum": [
+      "quick",
+      "standard",
+      "thorough",
+      "custom"
+     ],
+     "type": "string"
+    },
+    "target_id": {
+     "description": "Registered Sim target ID to rehearse.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "target_id",
+    "goal"
+   ],
+   "type": "object"
+  },
+  "name": "run_sim_auto",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:run"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Run Sim Auto"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:run"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/sim-arena",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Compare two targets, such as two versions of an agent, on the same suite, seeds, and call conditions. With a live agent on either side it returns status 'running': call get_sim_benchmark until status is 'complete'. Consumes sim.minutes for completed calls.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "baseline_target_id": {
+     "description": "Baseline target ID, for example your current agent.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "challenger_target_id": {
+     "description": "Challenger target ID, for example a new version.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "profiles_override": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "suite_id": {
+     "description": "Suite ID to run identically against both targets.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "suite_id",
+    "baseline_target_id",
+    "challenger_target_id"
+   ],
+   "type": "object"
+  },
+  "name": "run_sim_benchmark",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:run"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Run Sim Benchmark"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:run"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Start a capped hosted load campaign against a connected agent (up to 10 concurrent / 40 total calls on live agents, or 20 / 60 on the built-in demo agent; max 180 s ramp-up). Live-agent campaigns return status 'running': poll get_sim_load_campaign until finished. Unconnected previews are rejected. Consumes sim.minutes for completed valid calls only.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "max_error_rate_pct": {
+     "description": "Optional invalid-call error rate SLO limit (%).",
+     "maximum": 100,
+     "minimum": 0,
+     "type": "number"
+    },
+    "max_latency_p95_ms": {
+     "description": "Optional P95 turn-latency SLO limit in ms.",
+     "maximum": 30000,
+     "minimum": 50,
+     "type": "number"
+    },
+    "name": {
+     "description": "Optional campaign label.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "ramp_up_seconds": {
+     "description": "Seconds over which to stagger initial calls.",
+     "maximum": 180,
+     "minimum": 0,
+     "type": "number"
+    },
+    "suite_id": {
+     "description": "Suite ID to run under load.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "target_concurrency": {
+     "description": "Concurrent calls (1-10 live, 1-20 demo).",
+     "maximum": 20,
+     "minimum": 1,
+     "type": "number"
+    },
+    "target_id": {
+     "description": "Connected target ID.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "total_calls": {
+     "description": "Total calls to place (1-40 live, 1-60 demo).",
+     "maximum": 60,
+     "minimum": 1,
+     "type": "number"
+    }
+   },
+   "required": [
+    "suite_id",
+    "target_id"
+   ],
+   "type": "object"
+  },
+  "name": "run_sim_load_campaign",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:run"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Run Sim Load Campaign"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "sim:run"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Start a run of a suite against a registered target. Every scenario runs under its call conditions and each call is graded on the scenario's checks. A live agent answers in real time, so the run returns status 'running': call get_sim_run until it finishes. Send an idempotency_key so a retry never starts a second run. Consumes sim.minutes for completed calls.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Idempotency key: a retry with the same key and arguments returns the same run.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "profiles_override": {
+     "description": "Optional call-condition IDs to run every scenario under (e.g. ['clean', 'poor_cell_burst_loss']).",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "revision": {
+     "description": "Optional candidate revision tag.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "suite_id": {
+     "description": "Suite ID from generate_sim_suite or promote_trace_to_sim.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "target_id": {
+     "description": "Target ID from register_sim_target.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "suite_id",
+    "target_id"
+   ],
+   "type": "object"
+  },
+  "name": "run_sim_suite",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "sim:run"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Run Sim Suite"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:session"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/agent-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Replace the knowledge bases bound to an Agent. Read its existing bindings first.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "description": "Complete list of knowledge base bindings (kb_id and optional retrieval weight) for this Agent. Replaces existing bindings.",
+     "items": {
+      "properties": {
+       "kb_id": {
+        "description": "Knowledge base id.",
+        "type": "string"
+       },
+       "weight": {
+        "default": 1,
+        "description": "Retrieval weight relative to other bound bases.",
+        "type": "number"
+       }
+      },
+      "required": [
+       "kb_id"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "id": {
+     "description": "Saved Agent profile ID whose knowledge base bindings will be replaced.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "set_agent_knowledge",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:session"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Set Agent Knowledge"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:session"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/agent-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Replace the tools bound to an Agent. Read the current Agent first; this replaces its bindings. Use saved tool IDs; configure connection settings privately in the PyAI console. Never supply credentials.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "additionalProperties": false,
+     "description": "Replace bindings using saved tool IDs. Existing settings are preserved for retained bindings. Credentials and connection settings are not accepted through MCP.",
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "enabled": {
+        "default": true,
+        "description": "Whether this bound tool is active on the Agent (default true).",
+        "type": "boolean"
+       },
+       "tool_id": {
+        "description": "ID of an existing tool. Configure its connection privately in the PyAI console.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "tool_id"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "id": {
+     "description": "Saved Agent profile ID whose tool bindings will be replaced.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "set_agent_tools",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:session"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Set Agent Tools"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "speak:synthesize"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/speak-player",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Generate speech from input. Consumes usage in the connected project; live usage can be billed. Before generation, use whoami to verify project, environment, scopes, credit and limits. Returns inline MCP audio or an expiring resource_link, never a local file path. Host playback support varies. For integration code only, use get_started.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "input": "Your appointment is confirmed.",
+     "response_format": "wav"
+    }
+   ],
+   "properties": {
+    "input": {
+     "description": "Text to synthesize. Maximum 2000 characters; longer text answers `400 input_too_long` naming the limit and the length you sent. Split longer scripts into several requests.",
+     "maxLength": 2000,
+     "type": "string"
+    },
+    "model": {
+     "description": "Defaults to pyai-speak.",
+     "type": "string"
+    },
+    "response_format": {
+     "default": "mp3",
+     "description": "Defaults to mp3.",
+     "enum": [
+      "wav",
+      "mp3",
+      "opus",
+      "pcm"
+     ],
+     "type": "string"
+    },
+    "voice": {
+     "description": "Voice id from list_voices. Omit for the account default.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "input"
+   ],
+   "type": "object"
+  },
+  "name": "synthesize_speech",
+  "output_schema": {
+   "additionalProperties": false,
+   "description": "Hosted TTS structured result. The OAuth host returns audio_url, mime_type, bytes and expires_at plus outcome fields. Inline-only loopback HTTP omits the URL/expiry pair. Audio and resource_link blocks remain in the MCP content array. Error outcomes contain error instead of audio metadata.",
+   "oneOf": [
+    {
+     "additionalProperties": false,
+     "anyOf": [
+      {
+       "required": [
+        "audio_url",
+        "expires_at"
+       ]
+      },
+      {
+       "not": {
+        "anyOf": [
+         {
+          "required": [
+           "audio_url"
+          ]
+         },
+         {
+          "required": [
+           "expires_at"
+          ]
+         }
+        ]
+       }
+      }
+     ],
+     "properties": {
+      "audio_url": {
+       "description": "Expiring HTTPS download capability. Present with expires_at on the hosted OAuth server; absent for inline-only loopback HTTP.",
+       "pattern": "^https://",
+       "type": "string"
+      },
+      "bytes": {
+       "description": "Audio byte count, not base64 length.",
+       "minimum": 0,
+       "type": "integer"
+      },
+      "code": {
+       "const": "ok",
+       "type": "string"
+      },
+      "data": {
+       "additionalProperties": false,
+       "anyOf": [
+        {
+         "required": [
+          "audio_url",
+          "expires_at"
+         ]
+        },
+        {
+         "not": {
+          "anyOf": [
+           {
+            "required": [
+             "audio_url"
+            ]
+           },
+           {
+            "required": [
+             "expires_at"
+            ]
+           }
+          ]
+         }
+        }
+       ],
+       "description": "Backward-compatible alias of the audio metadata, without outcome fields.",
+       "properties": {
+        "audio_url": {
+         "description": "Expiring HTTPS download capability. Present with expires_at on the hosted OAuth server; absent for inline-only loopback HTTP.",
+         "pattern": "^https://",
+         "type": "string"
+        },
+        "bytes": {
+         "description": "Audio byte count, not base64 length.",
+         "minimum": 0,
+         "type": "integer"
+        },
+        "expires_at": {
+         "description": "Download expiry as Unix milliseconds, not seconds. Does not guarantee access after connection revocation.",
+         "minimum": 0,
+         "type": "integer"
+        },
+        "mime_type": {
+         "description": "MIME type of the audio content.",
+         "pattern": "^audio/",
+         "type": "string"
+        }
+       },
+       "required": [
+        "mime_type",
+        "bytes"
+       ],
+       "type": "object"
+      },
+      "docs_url": {
+       "description": "Integration and error-handling guide.",
+       "pattern": "^https://",
+       "type": "string"
+      },
+      "expires_at": {
+       "description": "Download expiry as Unix milliseconds, not seconds. Does not guarantee access after connection revocation.",
+       "minimum": 0,
+       "type": "integer"
+      },
+      "mime_type": {
+       "description": "MIME type of the audio content.",
+       "pattern": "^audio/",
+       "type": "string"
+      },
+      "ok": {
+       "const": true,
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "mime_type",
+      "bytes",
+      "ok",
+      "code",
+      "docs_url"
+     ],
+     "type": "object"
+    },
+    {
+     "additionalProperties": false,
+     "properties": {
+      "code": {
+       "minLength": 1,
+       "not": {
+        "const": "ok"
+       },
+       "type": "string"
+      },
+      "data": {
+       "additionalProperties": false,
+       "description": "Backward-compatible alias of the error payload.",
+       "properties": {
+        "error": {
+         "additionalProperties": false,
+         "properties": {
+          "code": {
+           "minLength": 1,
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          },
+          "request_id": {
+           "type": "string"
+          },
+          "retry_after": {
+           "type": "string"
+          },
+          "status": {
+           "maximum": 599,
+           "minimum": 100,
+           "type": "integer"
+          }
+         },
+         "required": [
+          "code",
+          "message"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "error"
+       ],
+       "type": "object"
+      },
+      "docs_url": {
+       "description": "Integration and error-handling guide.",
+       "pattern": "^https://",
+       "type": "string"
+      },
+      "error": {
+       "additionalProperties": false,
+       "properties": {
+        "code": {
+         "minLength": 1,
+         "type": "string"
+        },
+        "message": {
+         "type": "string"
+        },
+        "request_id": {
+         "type": "string"
+        },
+        "retry_after": {
+         "type": "string"
+        },
+        "status": {
+         "maximum": 599,
+         "minimum": 100,
+         "type": "integer"
+        }
+       },
+       "required": [
+        "code",
+        "message"
+       ],
+       "type": "object"
+      },
+      "ok": {
+       "const": false,
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "error",
+      "ok",
+      "code",
+      "docs_url"
+     ],
+     "type": "object"
+    }
+   ],
+   "properties": {
+    "audio_url": {
+     "description": "Expiring HTTPS download capability. Present with expires_at on the hosted OAuth server; absent for inline-only loopback HTTP.",
+     "pattern": "^https://",
+     "type": "string"
+    },
+    "bytes": {
+     "description": "Audio byte count, not base64 length.",
+     "minimum": 0,
+     "type": "integer"
+    },
+    "code": {
+     "description": "ok on success; a non-ok error code on failure.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "data": {
+     "additionalProperties": false,
+     "description": "Optional backward-compatible alias: audio metadata on success, or an error object on failure; excludes outcome fields.",
+     "properties": {
+      "audio_url": {
+       "description": "Expiring HTTPS download capability. Present with expires_at on the hosted OAuth server; absent for inline-only loopback HTTP.",
+       "pattern": "^https://",
+       "type": "string"
+      },
+      "bytes": {
+       "description": "Audio byte count, not base64 length.",
+       "minimum": 0,
+       "type": "integer"
+      },
+      "error": {
+       "additionalProperties": false,
+       "properties": {
+        "code": {
+         "minLength": 1,
+         "type": "string"
+        },
+        "message": {
+         "type": "string"
+        },
+        "request_id": {
+         "type": "string"
+        },
+        "retry_after": {
+         "type": "string"
+        },
+        "status": {
+         "maximum": 599,
+         "minimum": 100,
+         "type": "integer"
+        }
+       },
+       "required": [
+        "code",
+        "message"
+       ],
+       "type": "object"
+      },
+      "expires_at": {
+       "description": "Download expiry as Unix milliseconds, not seconds. Does not guarantee access after connection revocation.",
+       "minimum": 0,
+       "type": "integer"
+      },
+      "mime_type": {
+       "description": "MIME type of the audio content.",
+       "pattern": "^audio/",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "docs_url": {
+     "description": "Integration and error-handling guide.",
+     "pattern": "^https://",
+     "type": "string"
+    },
+    "error": {
+     "additionalProperties": false,
+     "properties": {
+      "code": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "message": {
+       "type": "string"
+      },
+      "request_id": {
+       "type": "string"
+      },
+      "retry_after": {
+       "type": "string"
+      },
+      "status": {
+       "maximum": 599,
+       "minimum": 100,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "type": "object"
+    },
+    "expires_at": {
+     "description": "Download expiry as Unix milliseconds, not seconds. Does not guarantee access after connection revocation.",
+     "minimum": 0,
+     "type": "integer"
+    },
+    "mime_type": {
+     "description": "MIME type of the audio content.",
+     "pattern": "^audio/",
+     "type": "string"
+    },
+    "ok": {
+     "description": "True for success; false for an error. Success requires mime_type and bytes; errors require error and omit audio metadata.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "ok",
+    "code",
+    "docs_url"
+   ],
+   "type": "object"
+  },
+  "securitySchemes": [
+   {
+    "scopes": [
+     "speak:synthesize"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Synthesize Speech"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Crawl a public HTTPS business website (and optional W-9 / CP-575 text) to auto-fill a US A2P 10DLC or Toll-Free SMS registration draft and run the 12-rule TCR Rejection Shield pre-flight audit. Read-only; no carrier submission or usage charge. Requires telephony:manage.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "business_description": {
+     "description": "Optional short summary of the business and SMS use case.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "monthly_volume": {
+     "description": "Optional estimated monthly SMS volume for Toll-Free verification (e.g. 10,000).",
+     "minLength": 1,
+     "type": "string"
+    },
+    "registration_type": {
+     "description": "Registration lane: local US A2P 10DLC, or Toll-Free SMS verification.",
+     "enum": [
+      "a2p_10dlc",
+      "toll_free"
+     ],
+     "type": "string"
+    },
+    "toll_free_number": {
+     "description": "US/Canada Toll-Free E.164 number when registration_type is toll_free.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "use_case": {
+     "description": "Target A2P 10DLC or Toll-Free SMS use case.",
+     "enum": [
+      "CUSTOMER_CARE",
+      "ACCOUNT_NOTIFICATION",
+      "DELIVERY_NOTIFICATION",
+      "TWO_FA",
+      "MARKETING",
+      "MIXED",
+      "LOW_VOLUME"
+     ],
+     "type": "string"
+    },
+    "w9_text": {
+     "description": "Optional W-9 or IRS CP-575 text to auto-extract EIN and legal entity name.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "website_url": {
+     "description": "Public HTTPS business website URL to crawl for brand, privacy policy, and opt-in metadata.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "website_url"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_a2p_10dlc_autofill",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Autofill A2P 10DLC Draft"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List saved and submitted US A2P 10DLC and Toll-Free SMS registrations for the organization (EINs are always masked). Read-only; requires telephony:manage.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "telephony_a2p_10dlc_list",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "List A2P 10DLC Registrations"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Create or update a US A2P 10DLC or Toll-Free SMS registration draft in the connected project (raw EIN digits are masked at rest). Requires telephony:manage.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "draft": {
+     "description": "Brand and Campaign draft payload to persist. A Toll-Free draft also needs opt_in_image_urls: one to five public https links to a picture of the opt-in itself, such as a screenshot of the sign-up form with its consent checkbox. Carriers do not accept a link to the web page in its place.",
+     "type": "object"
+    },
+    "id": {
+     "description": "Optional existing draft registration ID to update; omit to create a new draft.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "draft"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_a2p_10dlc_save",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Save A2P 10DLC Draft"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Submit a pre-vetted US A2P 10DLC or Toll-Free registration to carriers after explicit human legal attestation (attested=true) and zero critical TCR Rejection Shield failures. Pass idempotency_key so retries never submit twice. A rejected Toll-Free verification can be corrected and submitted again: save the corrected draft with telephony_a2p_10dlc_save, then call this tool for the same reg_id. Requires telephony:manage.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "attested": {
+     "description": "Must be true after explicit human legal attestation of accuracy and opt-in compliance.",
+     "type": "boolean"
+    },
+    "ein": {
+     "description": "Optional raw 9-digit EIN supplied transiently for Standard Brand carrier submission.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "Stable idempotency key to prevent duplicate carrier submissions on retry.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "reg_id": {
+     "description": "Saved A2P 10DLC registration ID returned by telephony_a2p_10dlc_save.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "reg_id",
+    "attested"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_a2p_10dlc_submit",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Submit A2P 10DLC Registration"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Sync live Brand and Campaign vetting status from the upstream carrier and idempotently auto-attach selected US SMS numbers once approved. Requires telephony:manage.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "reg_id": {
+     "description": "Submitted A2P 10DLC registration ID to sync.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "reg_id"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_a2p_10dlc_sync",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Sync A2P 10DLC Status"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Run the 12-rule TCR Rejection Shield pre-flight linter on an A2P 10DLC or Toll-Free draft (EIN, address, privacy SMS non-sharing clause, sample quality, shortener/SHAFT checks) with optional auto_fix copy repair. Read-only; requires telephony:manage.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "auto_fix": {
+     "description": "When true, repairs weak campaign description, opt-in flow, and sample messages.",
+     "type": "boolean"
+    },
+    "draft": {
+     "description": "Brand and Campaign draft payload from telephony_a2p_10dlc_autofill.",
+     "type": "object"
+    }
+   },
+   "required": [
+    "draft"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_a2p_10dlc_validate",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Validate A2P 10DLC Draft"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/telephony-deploy",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Bind an owned number to an Agent using body.agent_id; null unassigns. Read existing bindings first. Changes inbound routing.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "properties": {
+      "agent_id": {
+       "description": "Agent to bind, or null to unassign.",
+       "nullable": true,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "id": {
+     "description": "Owned phone number ID from list_phone_numbers.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_bind_number",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony Bind Number"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Execute a live programmable voice verb on an active telephony call (requires telephony:manage; returns 404/409 if the call is not active). Supported body.action modes: 'play' (requires asset_sha256), 'gather' (DTMF digits with min_digits/max_digits/timeout_ms/terminators), 'conference_control' (requires operation: mute, unmute, deaf, undeaf, or kick which disconnects the leg), and 'blind_transfer' (requires route E.164/SIP URI). Pass either call_id (preferred) or legacy callId. Destructive when kicking or transferring a live caller.",
+  "input_schema": {
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "required": [
+      "call_id"
+     ]
+    },
+    {
+     "required": [
+      "callId"
+     ]
+    }
+   ],
+   "properties": {
+    "body": {
+     "description": "Live programmable voice command payload. Pair action with its action-specific fields.",
+     "properties": {
+      "action": {
+       "description": "Voice verb to execute: play (needs asset_sha256), gather (DTMF digits), conference_control (needs operation), or blind_transfer (needs route).",
+       "enum": [
+        "play",
+        "gather",
+        "conference_control",
+        "blind_transfer"
+       ],
+       "type": "string"
+      },
+      "asset_sha256": {
+       "description": "SHA-256 digest of a pre-registered audio asset to play when action is 'play'.",
+       "type": "string"
+      },
+      "leg": {
+       "default": "a",
+       "description": "Target call leg identifier (default 'a').",
+       "type": "string"
+      },
+      "max_digits": {
+       "description": "Maximum DTMF digits to collect when action is 'gather' (1 to 32).",
+       "maximum": 32,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "min_digits": {
+       "description": "Minimum DTMF digits to collect when action is 'gather' (1 to 32).",
+       "maximum": 32,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "operation": {
+       "description": "Conference participant operation when action is 'conference_control'; 'kick' disconnects the leg.",
+       "enum": [
+        "mute",
+        "unmute",
+        "deaf",
+        "undeaf",
+        "kick"
+       ],
+       "type": "string"
+      },
+      "route": {
+       "description": "Destination E.164 phone number or SIP URI when action is 'blind_transfer'.",
+       "type": "string"
+      },
+      "terminators": {
+       "description": "DTMF terminator characters that finish gather early (for example, '#').",
+       "type": "string"
+      },
+      "timeout_ms": {
+       "description": "Digit collection timeout in milliseconds when action is 'gather' (1000 to 30000).",
+       "maximum": 30000,
+       "minimum": 1000,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "action"
+     ],
+     "type": "object"
+    },
+    "callId": {
+     "description": "Legacy camelCase alias for call_id; supply either call_id or callId.",
+     "type": "string"
+    },
+    "call_id": {
+     "description": "Active telephony call ID from telephony_create_call or calls_list (preferred snake_case; supply either call_id or callId).",
+     "type": "string"
+    }
+   },
+   "required": [
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_call_action",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony Call Action"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/telephony-deploy",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Place a real outbound phone call only to a user-authorized destination. Requires confirm=true and a stable idempotency_key. This is not a sandbox simulation (use Sim for synthetic testing). Preserve the returned ID; never redial after an uncertain timeout.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "properties": {
+      "agent_id": {
+       "description": "Omni agent that handles the connected call.",
+       "type": "string"
+      },
+      "agent_release_id": {
+       "description": "Client release identifier pinned to this call; requires client_reference.",
+       "pattern": "^[A-Za-z0-9:_-]{1,128}$",
+       "type": "string"
+      },
+      "client_reference": {
+       "description": "Stable client call identity; requires agent_release_id.",
+       "pattern": "^[A-Za-z0-9:_-]{1,128}$",
+       "type": "string"
+      },
+      "from_number_id": {
+       "description": "Active managed-number ID to present as caller ID.",
+       "type": "string"
+      },
+      "max_duration_seconds": {
+       "default": 120,
+       "description": "Carrier-enforced maximum duration for integration calls.",
+       "maximum": 3600,
+       "minimum": 30,
+       "type": "integer"
+      },
+      "routing_profile": {
+       "default": "balanced",
+       "enum": [
+        "quality_first",
+        "balanced",
+        "cost_optimized"
+       ],
+       "type": "string"
+      },
+      "stop_requested": {
+       "description": "Recover or cancel the same intent without dialing an unstarted call. Requires client_reference. Excluded from the creation fingerprint.",
+       "type": "boolean"
+      },
+      "to": {
+       "description": "Supported E.164 destination: North America (+1), India (+91), or Australian geographic/mobile numbers (+61, without the domestic trunk zero). Country policy, destination consent and caller identity remain required. Australian number purchasing is not available; an existing owned source number can be connected separately.",
+       "type": "string"
+      },
+      "use_case": {
+       "description": "Declared calling purpose. Determines consent, identity, CNAM, and policy gates.",
+       "enum": [
+        "transactional",
+        "support",
+        "sales",
+        "collections",
+        "survey"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "from_number_id",
+      "to",
+      "agent_id",
+      "use_case"
+     ],
+     "type": "object"
+    },
+    "confirm": {
+     "default": false,
+     "description": "Set true only after the user explicitly approves this action.",
+     "type": "boolean"
+    },
+    "idempotency_key": {
+     "description": "Required safe-retry key. Identical retries return the original call; a different body returns 409.",
+     "maxLength": 255,
+     "minLength": 1,
+     "pattern": "^[^\\r\\n]+$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "body",
+    "idempotency_key"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_create_call",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony Create Call"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Create a new Elastic SIP Trunk with public IP ACL CIDRs, TLS+SRTP posture, and origination SIP URIs.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "description": "Elastic SIP Trunk configuration payload.",
+     "properties": {
+      "direction": {
+       "description": "Allowed call direction: inbound, outbound, or bidirectional.",
+       "enum": [
+        "inbound",
+        "outbound",
+        "bidirectional"
+       ],
+       "type": "string"
+      },
+      "ip_acl_cidrs": {
+       "description": "Allowed public IPv4 CIDR ranges for SIP signaling ACLs.",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "max_concurrent_calls": {
+       "description": "Maximum simultaneous calls permitted on this trunk (1 to 1000).",
+       "maximum": 1000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "name": {
+       "description": "Human-readable SIP trunk label (1 to 120 characters).",
+       "maxLength": 120,
+       "minLength": 1,
+       "type": "string"
+      },
+      "origination_uris": {
+       "description": "Destination SIP/SIPS origination URIs for routing calls.",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "name",
+      "direction"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_create_sip_trunk",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony Create SIP Trunk"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Disable and remove an Elastic SIP Trunk by ID.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "Elastic SIP Trunk ID to disable and delete.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_delete_sip_trunk",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony Delete SIP Trunk"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Read a single SMS/MMS message record and delivery status by ID.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "SMS/MMS message record ID.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_get_message",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony Get Message"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List recent sent and received SMS/MMS messages.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "direction": {
+     "description": "Optional direction filter (`inbound` or `outbound`).",
+     "enum": [
+      "inbound",
+      "outbound"
+     ],
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Maximum number of SMS/MMS message records to return (1 to 100, default 20).",
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "phone_number": {
+     "description": "Optional E.164 filter matching either `from` or `to`.",
+     "type": "string"
+    },
+    "since": {
+     "description": "Optional Unix millisecond timestamp returning messages created at or after `since`.",
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "telephony_list_messages",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony List Messages"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/telephony-deploy",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List owned managed phone numbers and current Agent bindings before changing inbound routing. Number purchase and release are intentionally console-only (https://console.pyai.com/telephony/numbers) for carrier billing and compliance safety.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {}
+   ],
+   "properties": {
+    "include_released": {
+     "default": false,
+     "description": "Include previously released numbers in the result (default false).",
+     "type": "boolean"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "telephony_list_numbers",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony List Numbers"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List Elastic SIP Trunks configured in this project.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "telephony_list_sip_trunks",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony List SIP Trunks"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Search available managed phone numbers and inspect provisioning requirements by country, area_code, or contains pattern. Read-only. Number purchase and release are intentionally console-only (https://console.pyai.com/telephony/numbers) for carrier billing and regulatory compliance safety.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "area_code": {
+     "description": "3-digit US or Canada area code (NPA).",
+     "pattern": "^[2-9][0-9]{2}$",
+     "type": "string"
+    },
+    "contains": {
+     "description": "Digit pattern the number should contain.",
+     "type": "string"
+    },
+    "country": {
+     "default": "US",
+     "description": "ISO-2 country to search in.",
+     "enum": [
+      "US",
+      "CA",
+      "IN",
+      "AU"
+     ],
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Maximum number of available numbers to return (1 to 50, default 20).",
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "number_type": {
+     "default": "local",
+     "description": "Number class to search (`local` default, or `toll_free` for US/Canada +1 800-888 lines).",
+     "enum": [
+      "local",
+      "toll_free"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "telephony_search_numbers",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony Search Numbers"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "telephony:manage"
+     ],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Send an SMS or MMS from an owned number to a user-authorized destination. Requires confirm=true and a stable idempotency_key. Live sends may be billed.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "description": "Outbound SMS or MMS payload.",
+     "properties": {
+      "body": {
+       "description": "Message text body (up to 1600 characters).",
+       "maxLength": 1600,
+       "type": "string"
+      },
+      "from": {
+       "description": "Owned E.164 sender number.",
+       "type": "string"
+      },
+      "media_urls": {
+       "description": "Optional HTTPS media URLs to attach for MMS (up to 10).",
+       "items": {
+        "format": "uri",
+        "type": "string"
+       },
+       "maxItems": 10,
+       "type": "array"
+      },
+      "to": {
+       "description": "Destination E.164 number.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "from",
+      "to",
+      "body"
+     ],
+     "type": "object"
+    },
+    "confirm": {
+     "default": false,
+     "description": "Set true only after the user explicitly approves this action.",
+     "type": "boolean"
+    },
+    "idempotency_key": {
+     "description": "Stable retry key preventing duplicate SMS/MMS sends on retry.",
+     "maxLength": 255,
+     "minLength": 1,
+     "pattern": "^[^\\r\\n]+$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "body",
+    "idempotency_key"
+   ],
+   "type": "object"
+  },
+  "name": "telephony_send_message",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "telephony:manage"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Telephony Send Message"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "hear:transcribe"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/hear-transcript",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false
+  },
+  "description": "Transcribe a small audio attachment supplied as base64 (up to 8 MiB decoded). Returns the synchronous transcript without diarization controls. For word timestamps and speaker labels, use create_transcription_job with diarize=true for mono or channel=true for stereo, then get_transcription_job. Consumes usage.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "audio_base64": {
+     "description": "Base64-encoded audio bytes, without a data: prefix.",
+     "maxLength": 11184812,
+     "minLength": 4,
+     "type": "string"
+    },
+    "filename": {
+     "maxLength": 120,
+     "pattern": "^[A-Za-z0-9_.-]+$",
+     "type": "string"
+    },
+    "language": {
+     "enum": [
+      "en",
+      "es",
+      "fr",
+      "de",
+      "hi",
+      "it",
+      "pt",
+      "nl",
+      "zh",
+      "yue",
+      "ar",
+      "id",
+      "ko",
+      "th",
+      "vi",
+      "ja",
+      "tr",
+      "ms",
+      "sv",
+      "da",
+      "fi",
+      "pl",
+      "cs",
+      "fil",
+      "fa",
+      "el",
+      "hu",
+      "mk",
+      "ro"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "audio_base64",
+    "filename"
+   ],
+   "type": "object"
+  },
+  "name": "transcribe_audio",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "hear:transcribe"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Transcribe Audio"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [
+      "omni:session"
+     ],
+     "type": "oauth2"
+    }
+   ],
+   "ui": {
+    "resourceUri": "ui://pyai/agent-studio",
+    "visibility": [
+     "model",
+     "app"
+    ]
+   }
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false
+  },
+  "description": "Update a voice Agent profile. Read it first and change only user-requested fields. Use saved tool IDs; configure connection settings privately in the PyAI console. Never supply credentials.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "additionalProperties": false,
+     "description": "Writable agent fields. On update, present fields are set, `null` clears, absent fields are untouched.",
+     "properties": {
+      "ack_mode": {
+       "deprecated": true,
+       "description": "Deprecated compatibility field. Stored values are not applied to Omni runtime.",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "barge_sensitivity": {
+       "deprecated": true,
+       "description": "Deprecated compatibility field. Stored values are not applied to Omni runtime.",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "brain_model": {
+       "description": "Per-agent model selection. Omit for the platform default.",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "consent_line": {
+       "description": "Recording disclosure spoken before recording starts when `recordings_enabled` is true. Required for compliance when recordings are on and must contain a meaningful spoken phrase (at least 10 characters and 5 letters). Playback order: consent_line, then greeting, then conversation.",
+       "maxLength": 500,
+       "minLength": 10,
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "continuity": {
+       "description": "Reuse a tiny caller card on the next call when PyAI can resolve the caller (phone number or a signed customer id). The card is advisory — the agent may recall a name or open thread, and must not refund, book, or transfer from it. Default false.",
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "extraction_schema": {
+       "additionalProperties": true,
+       "description": "JSON Schema of fields to capture from each completed call's transcript. When set with extraction_webhook_url, PyAI runs a post-call extraction pass and POSTs the structured JSON to your webhook (signed with X-PyAI-Signature). Null disables extraction.",
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "extraction_webhook_url": {
+       "description": "HTTPS URL that receives the signed post-call extraction result (event `omni.call.extracted`). Requires extraction_schema. The call's agent is resolved from the connect-URL session_label when it equals this agent's id.",
+       "format": "uri",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "goals": {
+       "description": "Goal checklist for post-call outcome scoring (stored now; scoring ships with summaries).",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 20,
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "greeting": {
+       "description": "Greeting message, opening line spoken at turn 0 when a call connects (before the caller speaks). Stored on the agent profile; played automatically when connecting with `session_label={agent_id}`. May also be sent inline in the Omni `configure` frame.",
+       "maxLength": 1000,
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "greeting_variants": {
+       "description": "Approved opening-line variants. PyAI selects one for each newly resolved call profile; null or empty falls back to greeting. Recording consent is fixed and never rotated.",
+       "items": {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       "maxItems": 15,
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "idle_check_in": {
+       "description": "How patient the agent is before checking in on a silent caller (\"Sorry, are you still there?\"). `auto` checks in after a few seconds of silence; `patient` waits far longer, for callers who routinely think, read, or look something up mid-call; `off` disables the check-in entirely, so the agent stays silent until the caller speaks. When unset, most roles render `auto`; support agents render `patient`. Independent of `ack_mode`. May also be sent inline in the Omni `configure` frame, which wins for that session.",
+       "enum": [
+        "auto",
+        "patient",
+        "off",
+        null
+       ],
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "inherit_org_knowledgebases": {
+       "default": true,
+       "description": "When no knowledge bases are explicitly bound, inherit the organization's default knowledge bases. Set false to restrict retrieval to explicit agent bindings; an empty binding list then means no retrieval.",
+       "type": "boolean"
+      },
+      "keyterms": {
+       "deprecated": true,
+       "description": "Deprecated stored compatibility field. It does not affect speech recognition. Use `vocabulary`.",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 100,
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "language": {
+       "description": "Requested language for this Agent's Omni sessions. `null` or absent means `en`. Availability is staged: public serving includes `en`, `fr`, `es`, `hi`, `it`, `pt`, `ja`, and `ko`; `de` and the legacy `zh` alias fall back to English unless explicitly enabled with qualified endpoints. Canonical staged route identifiers are exposed in `x-staged-language-ids` for internal integration only and are rejected by the public control plane until qualified. Inspect the session's `configured.language_active` and `language_fallback` fields before assuming the requested language is active. See the Language support reference.",
+       "enum": [
+        "en",
+        "fr",
+        "es",
+        "de",
+        "hi",
+        "zh",
+        "it",
+        "pt",
+        "ja",
+        "ko",
+        null
+       ],
+       "type": [
+        "string",
+        "null"
+       ],
+       "x-staged-language-ids": [
+        "ht",
+        "zh-CN",
+        "ar-MSA",
+        "ar-Gulf"
+       ]
+      },
+      "metadata": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "description": "Up to 16 key/value annotations (keys ≤64 chars, values ≤512 chars).",
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "name": {
+       "description": "Display name. Required on create.",
+       "maxLength": 200,
+       "type": "string"
+      },
+      "persona_perspective": {
+       "description": "Which side of the call the persona is on. `agent` (default) means the persona is the business being called, so PyAI adds its conversation layer for handling a caller (capability honesty, handoffs, turn discipline). `caller` means the persona is the individual on the call instead, as in QA and simulation callers, mystery shopping, or training partners; PyAI drops that operator-voice layer so it cannot contradict an inverted persona. May also be sent inline in the Omni `configure` frame, which wins for that session.",
+       "enum": [
+        "agent",
+        "caller",
+        null
+       ],
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "persona_system_prompt": {
+       "description": "Customer-authored agent instructions: 8,000 Unicode characters by default, or 32,000 with an active monthly commitment plan. Read prompt_limit_characters on the agent for your allowance. Platform conversation and safety guidance is applied separately and does not count toward this allowance. This is a character limit, not a token count.",
+       "maxLength": 32000,
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "platform_guidance": {
+       "description": "Integration-owned setup guidance. Requires an explicitly enrolled server credential; ordinary customer keys receive 403. Separate from persona_system_prompt and its account allowance. Published before the customer instructions without truncation.",
+       "maxLength": 12000,
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "recordings_enabled": {
+       "description": "Enable stereo call recordings. Default false.",
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "role": {
+       "description": "Role archetype. Adds PyAI's role operating standard beneath your persona and derives the runtime mode (`receptionist`, `sales`, and `collections` enable their matching deterministic conversation guards; everything else runs the default mode). Your stored persona is unchanged and remains authoritative for identity and business policy. Null clears the role.",
+       "enum": [
+        "receptionist",
+        "support",
+        "sales",
+        "collections",
+        "ea",
+        "concierge",
+        "custom",
+        null
+       ],
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "tools": {
+       "description": "Replace bindings using saved tool IDs. Existing settings are preserved for retained bindings. Credentials and connection settings are not accepted through MCP.",
+       "items": {
+        "additionalProperties": false,
+        "properties": {
+         "enabled": {
+          "default": true,
+          "description": "Whether this bound tool is active on the Agent (default true).",
+          "type": "boolean"
+         },
+         "tool_id": {
+          "description": "ID of an existing tool. Configure its connection privately in the PyAI console.",
+          "type": "string"
+         }
+        },
+        "required": [
+         "tool_id"
+        ],
+        "type": "object"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "vocabulary": {
+       "description": "Optional custom vocabulary for this Agent's Omni speech recognition. A non-empty list is the opt-in. PyAI keeps at most five effective terms, with at most five words per term. It trims whitespace, deduplicates without regard to case while preserving the first spelling and order, and drops common-only phrases. Set `[]` or `null` to turn it off. The list is fixed when a session starts. Organization Hear vocabulary is never applied to Omni.",
+       "items": {
+        "maxLength": 64,
+        "minLength": 4,
+        "type": "string"
+       },
+       "maxItems": 5,
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "voice_id": {
+       "description": "A stock `voice_id`, one of its permanent `aliases` from `GET /v1/voices`, or a cloned voice id. Omni reports the canonical served stock id in `configured.voice_id`.",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "voice_instruct": {
+       "description": "Stored delivery direction for instruct-capable voice tiers. Current Omni routes support neutral delivery only: omit or set null for neutral speech. A saved custom value is rejected when configuring Omni; an inline empty `configure.voice_instruct` resets it to neutral for that session.",
+       "maxLength": 200,
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "type": "object"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "update_agent",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [
+     "omni:session"
+    ],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Update Agent"
+ },
+ {
+  "_meta": {
+   "pyai/docs_url": "https://pyai.com/agents/speech-calling.md",
+   "securitySchemes": [
+    {
+     "scopes": [],
+     "type": "oauth2"
+    }
+   ]
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Introspect the active key (GET /v1/me): org, environment (test/live), granted scopes, and rate-limit/credit posture. Organization and project names and IDs, billing guidance, and any managed payer/budget appear in text and structuredContent. Names are display labels; verify IDs and environment too. Use verbose=true for key identity details. Use it before usage and to diagnose a 401/403/402.",
+  "input_schema": {
+   "additionalProperties": false,
+   "examples": [
+    {
+     "verbose": true
+    }
+   ],
+   "properties": {
+    "verbose": {
+     "default": false,
+     "description": "Include authorized identity details in text. Credentials are always omitted.",
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "name": "whoami",
+  "output_schema": {},
+  "securitySchemes": [
+   {
+    "scopes": [],
+    "type": "oauth2"
+   }
+  ],
+  "title": "Who Am I"
+ }
+]

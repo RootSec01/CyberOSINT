@@ -1,0 +1,782 @@
+[
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "The grants the ADEME, the French ecological transition agency, awarded to one French company since 2021,\nfrom its open dataset: date, amount in euros, purpose, scheme and decision reference, most recent first.\n\nUse this to answer \"what subsidies did X get from the ADEME\".\n\nADEME alone: not all the public money a company received. Matched on the SIRET, never on the name.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "siren": {
+     "description": "Nine-digit SIREN (a SIRET minus its last five digits).",
+     "pattern": "^[0-9][0-9 .-]{8,12}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "siren"
+   ],
+   "type": "object"
+  },
+  "name": "get_french_company_ademe_grants",
+  "output_schema": {
+   "properties": {
+    "date": {
+     "format": "date",
+     "type": "string"
+    },
+    "empreinte": {
+     "type": "string"
+    },
+    "fait": {
+     "type": "object"
+    },
+    "source": {
+     "properties": {
+      "nom": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "nom",
+      "url"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "fait",
+    "source",
+    "date",
+    "empreinte"
+   ],
+   "type": "object"
+  },
+  "title": "ADEME grants received by a French company"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "What the French official gazette printed about companies you already track, since a date.\nAnswers \"any news on X since my last check\".\n\nUp to 20 companies per call. Every 5 companies spend one unit of the rate\nlimit (30 per minute per address, rounded up per call), so pass them in ONE call rather than one call each.\n\nFiltered on the PUBLICATION date, not the date of the act (16 days apart at the median).\nAn empty list means nothing was published, not that nothing happened.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "since": {
+     "description": "Publication date to look back to, ISO 8601. Defaults to 30 days ago.",
+     "format": "date",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "type": "string"
+    },
+    "siren": {
+     "description": "The companies to look at. One call for all of them, not one call each.",
+     "items": {
+      "description": "Nine-digit SIREN (a SIRET minus its last five digits).",
+      "pattern": "^[0-9][0-9 .-]{8,12}$",
+      "type": "string"
+     },
+     "maxItems": 20,
+     "minItems": 1,
+     "type": "array"
+    }
+   },
+   "required": [
+    "siren"
+   ],
+   "type": "object"
+  },
+  "name": "get_french_company_announcements",
+  "output_schema": {
+   "properties": {
+    "date": {
+     "format": "date",
+     "type": "string"
+    },
+    "empreinte": {
+     "type": "string"
+    },
+    "fait": {
+     "type": "object"
+    },
+    "source": {
+     "properties": {
+      "nom": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "nom",
+      "url"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "fait",
+    "source",
+    "date",
+    "empreinte"
+   ],
+   "type": "object"
+  },
+  "title": "What the gazette published recently"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "When one French company entered or left a public register: regulator approvals (AMF, ACPR, ESMA),\nQualiopi, performing-arts licences, listing suspensions, and other lists as they are added. Each line:\ndate, event, register, link to the kept copy that proves it.\n\nAnswers \"when did X gain or lose Qualiopi\", \"did X lose its approval\". A status unchanged since the copies\nbegan has no line, so an empty answer does not mean the company is not certified.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "siren": {
+     "description": "Nine-digit SIREN (a SIRET minus its last five digits).",
+     "pattern": "^[0-9][0-9 .-]{8,12}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "siren"
+   ],
+   "type": "object"
+  },
+  "name": "get_french_company_certifications",
+  "output_schema": {
+   "properties": {
+    "date": {
+     "format": "date",
+     "type": "string"
+    },
+    "empreinte": {
+     "type": "string"
+    },
+    "fait": {
+     "type": "object"
+    },
+    "source": {
+     "properties": {
+      "nom": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "nom",
+      "url"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "fait",
+    "source",
+    "date",
+    "empreinte"
+   ],
+   "type": "object"
+  },
+  "title": "Certifications a French company gained or lost"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "The annual accounts one French company filed, fiscal year by fiscal year:\nrevenue, gross margin, EBITDA, EBIT, net income, and the thirteen ratios the INPI computes from them\n(margins, autonomy, debt, liquidity, working capital, payment delays).\n\nUse this to answer \"what is the revenue of X\", \"is X profitable\", \"how indebted is X\".\n\nCompany accounts and consolidated group accounts are listed apart and NEVER add up: quote the\nperimeter with the figure. Confidential filings are not listed; a missing year is not a year at zero.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "siren": {
+     "description": "Nine-digit SIREN (a SIRET minus its last five digits).",
+     "pattern": "^[0-9][0-9 .-]{8,12}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "siren"
+   ],
+   "type": "object"
+  },
+  "name": "get_french_company_financials",
+  "output_schema": {
+   "properties": {
+    "date": {
+     "format": "date",
+     "type": "string"
+    },
+    "empreinte": {
+     "type": "string"
+    },
+    "fait": {
+     "type": "object"
+    },
+    "source": {
+     "properties": {
+      "nom": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "nom",
+      "url"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "fait",
+    "source",
+    "date",
+    "empreinte"
+   ],
+   "type": "object"
+  },
+  "title": "French company filed accounts"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "The natural persons in office at one French company (at most five) and, for each, their OTHER companies\nthe official gazette placed in safeguard, receivership or liquidation: name, SIREN, procedure, date.\nAnswers \"have the directors of X run companies that failed\". No birth date, no personal sanction.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "siren": {
+     "description": "Nine-digit SIREN (a SIRET minus its last five digits).",
+     "pattern": "^[0-9][0-9 .-]{8,12}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "siren"
+   ],
+   "type": "object"
+  },
+  "name": "get_french_company_officers_insolvencies",
+  "output_schema": {
+   "properties": {
+    "date": {
+     "format": "date",
+     "type": "string"
+    },
+    "empreinte": {
+     "type": "string"
+    },
+    "fait": {
+     "type": "object"
+    },
+    "source": {
+     "properties": {
+      "nom": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "nom",
+      "url"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "fait",
+    "source",
+    "date",
+    "empreinte"
+   ],
+   "type": "object"
+  },
+  "title": "Officers of a French company and insolvencies of their other companies"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "The state aid published for one French company in the European Commission transparency register:\ndate, amount or tax-aid bracket, objective, instrument, granting authority and scheme, most recent first.\n\nUse this to answer \"what public aid did X receive\".\n\nAid above a publication threshold only. Some ADEME grants are in both tools: never add the two.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "siren": {
+     "description": "Nine-digit SIREN (a SIRET minus its last five digits).",
+     "pattern": "^[0-9][0-9 .-]{8,12}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "siren"
+   ],
+   "type": "object"
+  },
+  "name": "get_french_company_state_aid",
+  "output_schema": {
+   "properties": {
+    "date": {
+     "format": "date",
+     "type": "string"
+    },
+    "empreinte": {
+     "type": "string"
+    },
+    "fait": {
+     "type": "object"
+    },
+    "source": {
+     "properties": {
+      "nom": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "nom",
+      "url"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "fait",
+    "source",
+    "date",
+    "empreinte"
+   ],
+   "type": "object"
+  },
+  "title": "State aid received by a French company (EU transparency register)"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Every dated change the French official gazette recorded for one company: share capital, name, legal\nform, registered office, activity, insolvency judgments and current insolvency status.\n\nUse this to answer \"when did X change\", \"has X ever been in receivership\".\n\nNot the current state of a company: only what CHANGED. A field that never moved is not in the answer.\nCoverage starts at 2008; a company may exist and have published nothing.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "siren": {
+     "description": "Nine-digit SIREN (a SIRET minus its last five digits).",
+     "pattern": "^[0-9][0-9 .-]{8,12}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "siren"
+   ],
+   "type": "object"
+  },
+  "name": "get_french_company_timeline",
+  "output_schema": {
+   "properties": {
+    "date": {
+     "format": "date",
+     "type": "string"
+    },
+    "empreinte": {
+     "type": "string"
+    },
+    "fait": {
+     "type": "object"
+    },
+    "source": {
+     "properties": {
+      "nom": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "nom",
+      "url"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "fait",
+    "source",
+    "date",
+    "empreinte"
+   ],
+   "type": "object"
+  },
+  "title": "French company timeline"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Insolvency openings in France over the last twelve complete months, against the twelve before, with\nthe monthly series and a split by nature (liquidation, receivership, safeguard).\n\nScope: the whole country by default, or one department, or one trade, at most one.\n\nCounts OPENING judgments, not companies. The current month, still running, is never included.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "department": {
+     "description": "French department code. Two digits, 2A and 2B for Corsica, three digits overseas. Omit for the whole country.",
+     "enum": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "2A",
+      "2B",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59",
+      "60",
+      "61",
+      "62",
+      "63",
+      "64",
+      "65",
+      "66",
+      "67",
+      "68",
+      "69",
+      "70",
+      "71",
+      "72",
+      "73",
+      "74",
+      "75",
+      "76",
+      "77",
+      "78",
+      "79",
+      "80",
+      "81",
+      "82",
+      "83",
+      "84",
+      "85",
+      "86",
+      "87",
+      "88",
+      "89",
+      "90",
+      "91",
+      "92",
+      "93",
+      "94",
+      "95",
+      "971",
+      "972",
+      "973",
+      "974",
+      "976"
+     ],
+     "type": "string"
+    },
+    "trade": {
+     "description": "Trade, read from the words of the activity declared in the gazette. Omit for all trades.",
+     "enum": [
+      "restauration",
+      "batiment",
+      "renovation",
+      "commerce-de-detail",
+      "bar",
+      "habillement",
+      "plomberie",
+      "nettoyage",
+      "alimentation",
+      "boulangerie",
+      "traiteur",
+      "transport",
+      "informatique",
+      "conseil",
+      "coiffure",
+      "taxi",
+      "evenementiel",
+      "electricite",
+      "esthetique",
+      "garage",
+      "jardinage",
+      "immobilier",
+      "securite",
+      "boucherie",
+      "hebergement"
+     ],
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "get_french_insolvency_barometer",
+  "output_schema": {
+   "$defs": {
+    "window": {
+     "properties": {
+      "from": {
+       "examples": [
+        "2025-08"
+       ],
+       "type": "string"
+      },
+      "openings": {
+       "type": "integer"
+      },
+      "to": {
+       "examples": [
+        "2026-07"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "from",
+      "to",
+      "openings"
+     ],
+     "type": "object"
+    }
+   },
+   "properties": {
+    "date": {
+     "format": "date",
+     "type": "string"
+    },
+    "empreinte": {
+     "type": "string"
+    },
+    "fait": {
+     "properties": {
+      "by_department": {
+       "description": "Largest first. Country scope only.",
+       "items": {
+        "properties": {
+         "code": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "openings": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "code",
+         "name",
+         "openings"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "by_nature": {
+       "items": {
+        "properties": {
+         "nature": {
+          "enum": [
+           "liquidation",
+           "receivership",
+           "safeguard"
+          ],
+          "type": "string"
+         },
+         "openings": {
+          "type": [
+           "integer",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "nature",
+         "openings"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "change_percent": {
+       "description": "Null when the reference is zero.",
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "monthly": {
+       "items": {
+        "properties": {
+         "month": {
+          "examples": [
+           "2026-07"
+          ],
+          "type": "string"
+         },
+         "openings": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "month",
+         "openings"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "page_url": {
+       "type": "string"
+      },
+      "reference": {
+       "$ref": "#/$defs/window"
+      },
+      "scope": {
+       "properties": {
+        "code": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "kind": {
+         "enum": [
+          "country",
+          "department",
+          "trade"
+         ],
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "code",
+        "name"
+       ],
+       "type": "object"
+      },
+      "window": {
+       "$ref": "#/$defs/window"
+      }
+     },
+     "required": [
+      "scope",
+      "window",
+      "reference",
+      "monthly",
+      "by_nature",
+      "page_url"
+     ],
+     "type": "object"
+    },
+    "source": {
+     "properties": {
+      "nom": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "nom",
+      "url"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "fait",
+    "source",
+    "date",
+    "empreinte"
+   ],
+   "type": "object"
+  },
+  "title": "French insolvency barometer"
+ }
+]
