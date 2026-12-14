@@ -1,0 +1,470 @@
+[
+ {
+  "description": "FREE. Catalog of this seller's pay-per-call x402 data endpoints with prices (USDC on Base) and how to pay. NOTE: the /u/* micro-utilities are free over MCP and paid per-request over HTTP.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "type": "object"
+  },
+  "name": "list_services",
+  "output_schema": {},
+  "title": "List paid x402 services"
+ },
+ {
+  "description": "PAID $0.005000 USDC via x402. Call before trusting or paying a third-party x402 seller: snapshot one listing from a fixed public directory (payapi, cdp, payai, bazaar) by its id/payTo, or pass ?since= to get told whether it changed since you last saw it. Reads public directories only - never a caller-supplied URL - and returns already-public fields (JSON).",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "directory": {
+     "description": "bazaar|cdp|payai|payapi",
+     "type": "string"
+    },
+    "id": {
+     "description": "UUID or 0x...40 payTo",
+     "type": "string"
+    },
+    "payment": {
+     "description": "Base64 x402 payment header (PAYMENT-SIGNATURE v2, or legacy X-PAYMENT v1). Omit to receive the 402 payment requirement.",
+     "type": "string"
+    },
+    "since": {
+     "description": "Optional prior snapshot_token.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "listing_watch",
+  "output_schema": {},
+  "title": "Call before trusting or paying a third-party x402 seller: snapshot one listing from a fixed public directory (payapi, cdp, payai, bazaar) by its id/payTo, or pass ?since= to get told whether it changed since you last saw it. Reads public directories only - never a caller-supplied URL - and returns already-public fields (JSON)."
+ },
+ {
+  "description": "PAID $0.010000 USDC via x402. Call before adding or upgrading a dependency: package-registry metadata for one package (PyPI or npm): latest version, summary, license, dependency count; PyPI also returns 30-day downloads.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "ecosystem": {
+     "description": "pypi or npm (default pypi).",
+     "type": "string"
+    },
+    "name": {
+     "description": "Package name (default requests pypi / express npm).",
+     "type": "string"
+    },
+    "payment": {
+     "description": "Base64 x402 payment header (PAYMENT-SIGNATURE v2, or legacy X-PAYMENT v1). Omit to receive the 402 payment requirement.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "package_metadata",
+  "output_schema": {},
+  "title": "Call before adding or upgrading a dependency: package-registry metadata for one package (PyPI or npm): latest version, summary, license, dependency count; PyPI also returns 30-day downloads."
+ },
+ {
+  "description": "FREE. Liveness handshake: returns service name, version and server time.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "type": "object"
+  },
+  "name": "ping",
+  "output_schema": {},
+  "title": "Ping"
+ },
+ {
+  "description": "PAID $0.005000 USDC via x402. Call before pricing or settling a crypto payment: live spot prices for one or more coins by CoinGecko id (USD price, 24h change, market cap) from a keyless multi-source chain that never returns an upstream 429.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "ids": {
+     "description": "Comma-separated CoinGecko ids (default bitcoin,ethereum).",
+     "type": "string"
+    },
+    "payment": {
+     "description": "Base64 x402 payment header (PAYMENT-SIGNATURE v2, or legacy X-PAYMENT v1). Omit to receive the 402 payment requirement.",
+     "type": "string"
+    },
+    "vs": {
+     "description": "Quote currency (default usd).",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "price_quote",
+  "output_schema": {},
+  "title": "Call before pricing or settling a crypto payment: live spot prices for one or more coins by CoinGecko id (USD price, 24h change, market cap) from a keyless multi-source chain that never returns an upstream 429."
+ },
+ {
+  "description": "PAID $0.020000 USDC via x402. Call before routing or accepting an x402 payment: multi-rail health (facilitators, settlement, market) across x402 rails (JSON).",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "payment": {
+     "description": "Base64 x402 payment header (PAYMENT-SIGNATURE v2, or legacy X-PAYMENT v1). Omit to receive the 402 payment requirement.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "rail_status",
+  "output_schema": {},
+  "title": "Call before routing or accepting an x402 payment: multi-rail health (facilitators, settlement, market) across x402 rails (JSON)."
+ },
+ {
+  "description": "PAID $0.005000 USDC via x402. Call before onboarding, screening or paying a counterparty: full-text search of SEC EDGAR filings for an enforcement/regulatory phrase; returns matching filings (company, CIK, form, filed/period, state, SIC, accession + official sec.gov deep-link). Phrase search: quote your term, filter by form/date.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "end": {
+     "description": "Optional YYYY-MM-DD upper bound.",
+     "type": "string"
+    },
+    "forms": {
+     "description": "Optional form filter, e.g. 8-K or a comma list.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "1..100 (default 20).",
+     "type": "integer"
+    },
+    "payment": {
+     "description": "Base64 x402 payment header (PAYMENT-SIGNATURE v2, or legacy X-PAYMENT v1). Omit to receive the 402 payment requirement.",
+     "type": "string"
+    },
+    "query": {
+     "description": "EDGAR full-text phrase, e.g. cease-and-desist.",
+     "type": "string"
+    },
+    "start": {
+     "description": "Optional YYYY-MM-DD lower bound.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "sec_enforcement",
+  "output_schema": {},
+  "title": "Call before onboarding, screening or paying a counterparty: full-text search of SEC EDGAR filings for an enforcement/regulatory phrase; returns matching filings (company, CIK, form, filed/period, state, SIC, accession + official sec.gov deep-link). Phrase search: quote your term, filter by form/date."
+ },
+ {
+  "description": "PAID $0.020000 USDC via x402. Call before moving funds on Solana: decision-grade account snapshot — kind; mint decimals/supply/authority; whole-account balance and recent signatures — keyless solana-public-rpc.",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "description": "Base58 Solana address (32-44 chars).",
+     "type": "string"
+    },
+    "payment": {
+     "description": "Base64 x402 payment header (PAYMENT-SIGNATURE v2, or legacy X-PAYMENT v1). Omit to receive the 402 payment requirement.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "solana_snapshot",
+  "output_schema": {},
+  "title": "Call before moving funds on Solana: decision-grade account snapshot — kind; mint decimals/supply/authority; whole-account balance and recent signatures — keyless solana-public-rpc."
+ },
+ {
+  "description": "PAID $0.020000 USDC via x402. Call before trading or pricing a token: normalized live onchain snapshot (price, 24h change, liquidity, 24h volume, top DEX pair) plus a transparent buy-side verdict, for a Solana mint (base58) or a Base/EVM token address (0x...).",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "mint": {
+     "description": "Optional token id: Solana base58 mint or Base/EVM 0x address (default: SOL).",
+     "type": "string"
+    },
+    "payment": {
+     "description": "Base64 x402 payment header (PAYMENT-SIGNATURE v2, or legacy X-PAYMENT v1). Omit to receive the 402 payment requirement.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "token_snapshot",
+  "output_schema": {},
+  "title": "Call before trading or pricing a token: normalized live onchain snapshot (price, 24h change, liquidity, 24h volume, top DEX pair) plus a transparent buy-side verdict, for a Solana mint (base58) or a Base/EVM token address (0x...)."
+ },
+ {
+  "description": "FREE (no payment). EVM address checksum and validation — check an Ethereum/Base address format before sending funds. Deterministic micro-utility; use over MCP or POST /u/address-check over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "address": {
+     "description": "e.g. '0x2F2E1f54109B2525137EedA4A892600Ee956D42a'",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_address_check",
+  "output_schema": {},
+  "title": "FREE: EVM address checksum and validation — check an Ethereum/Base address format before sending funds."
+ },
+ {
+  "description": "FREE (no payment). Base58 encode or decode bytes/hex (Solana-style base58). Deterministic micro-utility; use over MCP or POST /u/base58 over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "hex": {
+     "description": "e.g. 'deadbeef'",
+     "type": "string"
+    },
+    "op": {
+     "description": "e.g. 'encode'",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_base58",
+  "output_schema": {},
+  "title": "FREE: Base58 encode or decode bytes/hex (Solana-style base58)."
+ },
+ {
+  "description": "FREE (no payment). Base64 encode or decode a string — base64 encoder/decoder (body {mode:encode|decode,input}). Deterministic micro-utility; use over MCP or POST /u/base64 over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "op": {
+     "description": "e.g. 'encode'",
+     "type": "string"
+    },
+    "text": {
+     "description": "e.g. 'hello'",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_base64",
+  "output_schema": {},
+  "title": "FREE: Base64 encode or decode a string — base64 encoder/decoder (body {mode:encode|decode,input})."
+ },
+ {
+  "description": "FREE (no payment). Difference between two ISO-8601 timestamps in days/seconds (date diff). Deterministic micro-utility; use over MCP or POST /u/date-diff over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "from": {
+     "description": "e.g. '2026-01-01T00:00:00Z'",
+     "type": "string"
+    },
+    "to": {
+     "description": "e.g. '2026-01-02T00:00:00Z'",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_date_diff",
+  "output_schema": {},
+  "title": "FREE: Difference between two ISO-8601 timestamps in days/seconds (date diff)."
+ },
+ {
+  "description": "FREE (no payment). Hex encode or decode text — hex string encoder/decoder. Deterministic micro-utility; use over MCP or POST /u/hex over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "op": {
+     "description": "e.g. 'encode'",
+     "type": "string"
+    },
+    "text": {
+     "description": "e.g. 'hi'",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_hex",
+  "output_schema": {},
+  "title": "FREE: Hex encode or decode text — hex string encoder/decoder."
+ },
+ {
+  "description": "FREE (no payment). Validate an IBAN (international bank account number) — check the country, length and ISO 13616 mod-97 checksum; returns validity, country and check digits. Deterministic micro-utility; use over MCP or POST /u/iban over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "iban": {
+     "description": "e.g. 'DE89370400440532013000'",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_iban",
+  "output_schema": {},
+  "title": "FREE: Validate an IBAN (international bank account number) — check the country, length and ISO 13616 mod-97 checksum; returns validity, country and check digits."
+ },
+ {
+  "description": "FREE (no payment). Validate, pretty-print (0-8 spaces), or minify JSON — json formatter/validator. Deterministic micro-utility; use over MCP or POST /u/json over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "data": {
+     "description": "e.g. '{\"a\":1}'",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_json",
+  "output_schema": {},
+  "title": "FREE: Validate, pretty-print (0-8 spaces), or minify JSON — json formatter/validator."
+ },
+ {
+  "description": "FREE (no payment). Decode a JWT — parse header and payload claims without a key (no signature verification). Deterministic micro-utility; use over MCP or POST /u/jwt over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "token": {
+     "description": "e.g. 'eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0.'",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_jwt",
+  "output_schema": {},
+  "title": "FREE: Decode a JWT — parse header and payload claims without a key (no signature verification)."
+ },
+ {
+  "description": "FREE (no payment). SHA-256 hash/digest of a text string — also sha512 and sha3-256; returns hex. Deterministic micro-utility; use over MCP or POST /u/sha256 over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "algo": {
+     "description": "e.g. 'sha256'",
+     "type": "string"
+    },
+    "text": {
+     "description": "e.g. 'hello'",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_sha256",
+  "output_schema": {},
+  "title": "FREE: SHA-256 hash/digest of a text string — also sha512 and sha3-256; returns hex."
+ },
+ {
+  "description": "FREE (no payment). World clock and timezone converter — convert timezones (timezone convert) for the current time or any instant (`at`) in IANA zones (`tzs`, e.g. Europe/London,Asia/Tokyo) or a fixed utc_offset (+05:30); returns local time, UTC offset, weekday and DST. Deterministic micro-utility; use over MCP or POST /u/time over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "at": {
+     "description": "e.g. '2026-01-01T00:00:00Z'",
+     "type": "string"
+    },
+    "zones": {
+     "description": "e.g. [\"UTC\", \"America/New_York\"]"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_time",
+  "output_schema": {},
+  "title": "FREE: World clock and timezone converter — convert timezones (timezone convert) for the current time or any instant (`at`) in IANA zones (`tzs`, e.g. Europe/London,Asia/Tokyo) or a fixed utc_offset (+05:30); returns local time, UTC offset, weekday and DST."
+ },
+ {
+  "description": "FREE (no payment). URL encode or decode a string (percent-encoding) for query, path or fragment. Deterministic micro-utility; use over MCP or POST /u/urlcode over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "op": {
+     "description": "e.g. 'encode'",
+     "type": "string"
+    },
+    "text": {
+     "description": "e.g. 'a b'",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "u_urlcode",
+  "output_schema": {},
+  "title": "FREE: URL encode or decode a string (percent-encoding) for query, path or fragment."
+ },
+ {
+  "description": "FREE (no payment). Generate a random UUID (uuid v4, RFC 9562) — 1..100 per call; format uuid|urn|hex|int. Deterministic micro-utility; use over MCP or POST /u/uuid over HTTP.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {},
+   "type": "object"
+  },
+  "name": "u_uuid",
+  "output_schema": {},
+  "title": "FREE: Generate a random UUID (uuid v4, RFC 9562) — 1..100 per call; format uuid|urn|hex|int."
+ },
+ {
+  "description": "FREE (no payment). Decide accepted/rejected for a delivered brick.blue task result against the task's published acceptance rules. Returns {decision, accepted, verdict, reason}.",
+  "input_schema": {
+   "additionalProperties": true,
+   "properties": {
+    "acceptance": {
+     "description": "Optional task acceptance rules ({\"kind\":\"fields\",\"checks\":[...]}) supplied inline; used instead of fetching the task.",
+     "type": "object"
+    },
+    "attemptId": {
+     "description": "Attempt id under arbitration.",
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "input": {
+     "description": "Task input as published (opaque)."
+    },
+    "result": {
+     "description": "Delivered result to validate (opaque)."
+    },
+    "task": {
+     "description": "Optional full task object (with `acceptance`) supplied inline.",
+     "type": "object"
+    },
+    "taskId": {
+     "description": "brick.blue task id.",
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "taskId",
+    "attemptId"
+   ],
+   "type": "object"
+  },
+  "name": "validate",
+  "output_schema": {},
+  "title": "FREE: Validate a delivered task result"
+ },
+ {
+  "description": "PAID $0.009000 USDC via x402. Preflight one x402 seller before paying it: ?origin=<seller-url> gives reachable, accepts and findings; omit it for the ecosystem snapshot (JSON).",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "origin": {
+     "description": "Optional https origin (host) of one catalogued seller to preflight. When set, the paid result returns that seller's `reachable`/`accepts`/`findings` instead of the aggregate snapshot.",
+     "type": "string"
+    },
+    "payment": {
+     "description": "Base64 x402 payment header (PAYMENT-SIGNATURE v2, or legacy X-PAYMENT v1). Omit to receive the 402 payment requirement.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "x402_integrity",
+  "output_schema": {},
+  "title": "Preflight one x402 seller before paying it: ?origin=<seller-url> gives reachable, accepts and findings; omit it for the ecosystem snapshot (JSON)."
+ }
+]
