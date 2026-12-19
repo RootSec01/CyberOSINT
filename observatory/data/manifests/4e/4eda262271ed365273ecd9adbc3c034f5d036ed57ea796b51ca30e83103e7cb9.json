@@ -1,0 +1,189 @@
+[
+ {
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Get the full text of one fillprompt.com prompt by its page URL or slug, with its fill-in slots, sample images or video, and credit to the original author. Fill the slots with the user's details before using the prompt, and keep the credit when you share it.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "ref": {
+     "description": "The prompt page URL from search_prompts (e.g. https://fillprompt.com/prompt/...) or its slug.",
+     "type": "string"
+    },
+    "type": {
+     "description": "Helps when a bare slug is given.",
+     "enum": [
+      "image",
+      "video",
+      "text"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "ref"
+   ],
+   "type": "object"
+  },
+  "name": "get_prompt",
+  "output_schema": {},
+  "title": "Get prompt"
+ },
+ {
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "List image categories, text types, AI models, open-source collection keys (sources), curated packs, and the kinds and categories of tools on fillprompt.com, with counts. Pass source/category/model values into search_prompts and tool kinds and categories into search_tools; open pack or source URLs for browsing.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {},
+   "type": "object"
+  },
+  "name": "list_filters",
+  "output_schema": {},
+  "title": "List filters"
+ },
+ {
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Get one fillprompt.com prompt picked at random, in full (the same shape as get_prompt), for requests like \"surprise me\" or \"give me an idea for a poster\" that have no search query. Narrow it with type, model, category or source.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "category": {
+     "description": "Image category (e.g. \"poster\") or text prompt type (e.g. \"agent\"). See list_filters.",
+     "type": "string"
+    },
+    "model": {
+     "description": "Only prompts written for this AI model, e.g. \"Nano Banana\", \"Seedance\", \"Claude\". See list_filters.",
+     "type": "string"
+    },
+    "source": {
+     "description": "Only prompts from one open-source collection key (e.g. \"hodios\", \"samux\").",
+     "type": "string"
+    },
+    "topic": {
+     "description": "Text prompts on one topic, e.g. \"career\" or \"marketing\". See list_filters text.topics.",
+     "type": "string"
+    },
+    "type": {
+     "description": "Only image, video or text prompts.",
+     "enum": [
+      "image",
+      "video",
+      "text"
+     ],
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "random_prompt",
+  "output_schema": {},
+  "title": "Random prompt"
+ },
+ {
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Search over 18,950 free, ready-to-copy AI prompts on fillprompt.com: image prompts (GPT Image, Nano Banana, Seedream and more), video prompts (Seedance, Gemini Omni, Grok Imagine and more) and text prompts (system prompts, agent prompts, roles). Returns titles, page URLs and short previews; call get_prompt for the full text.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "category": {
+     "description": "Image category (e.g. \"product-brand\", \"poster\") or text prompt type (e.g. \"agent\", \"developer\"). See list_filters.",
+     "type": "string"
+    },
+    "limit": {
+     "default": 8,
+     "description": "How many results to return.",
+     "maximum": 20,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "model": {
+     "description": "Only prompts written for this AI model, e.g. \"Nano Banana\", \"Seedance\", \"Claude\". See list_filters.",
+     "type": "string"
+    },
+    "query": {
+     "description": "What the prompt should make, in plain words, e.g. \"coffee product photo on marble\" or \"code review agent\".",
+     "type": "string"
+    },
+    "source": {
+     "description": "Only prompts from one open-source collection key (e.g. \"hodios\", \"samux\", \"superdesign\"). See list_filters text.sources.",
+     "type": "string"
+    },
+    "topic": {
+     "description": "Text prompts on one topic, e.g. \"career\", \"marketing\", \"coding\", \"writing\". See list_filters text.topics.",
+     "type": "string"
+    },
+    "type": {
+     "description": "Only image, video or text prompts.",
+     "enum": [
+      "image",
+      "video",
+      "text"
+     ],
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "search_prompts",
+  "output_schema": {},
+  "title": "Search prompts"
+ },
+ {
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Search the MCP servers, Claude Code plugins, hooks, settings, subagents and slash commands, and community agent skills that fillprompt.com lists, for questions like \"is there a hook that blocks force pushes?\" or \"which MCP server works with Postgres?\". Each result gives its install command, its fillprompt.com page and its source. Read a hook's or setting's page (it shows the scripts it installs) before suggesting it.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "category": {
+     "description": "Only one category, by slug or label, e.g. \"security\", \"databases\", \"statusline\". Pass an empty query to list a category.",
+     "type": "string"
+    },
+    "kind": {
+     "description": "Only one kind: mcp (MCP servers), plugin (Claude Code plugins), hook, setting, agent (subagents), command (slash commands) or skill (agent skills).",
+     "enum": [
+      "mcp",
+      "plugin",
+      "hook",
+      "setting",
+      "agent",
+      "command",
+      "skill"
+     ],
+     "type": "string"
+    },
+    "limit": {
+     "default": 8,
+     "description": "How many results to return.",
+     "maximum": 20,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "query": {
+     "description": "What the tool should do or work with, in plain words, e.g. \"force push\", \"postgres\", \"statusline\".",
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "search_tools",
+  "output_schema": {},
+  "title": "Search tools"
+ }
+]
