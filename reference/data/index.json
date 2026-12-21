@@ -1415,6 +1415,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 16,
      "manifest": "8220aca7523251329673561ff0f460aba760a729a7dc107300a9fb8a45796585"
+    },
+    "2.5.0": {
+     "published": "2026-12-18T07:25:11.829Z",
+     "outcome": "listed",
+     "server_name": "mcp-servers/everything",
+     "server_version": "2.5.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 16,
+     "manifest": "8220aca7523251329673561ff0f460aba760a729a7dc107300a9fb8a45796585"
     }
    }
   },
@@ -1669,6 +1678,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 16,
      "manifest": "9497373e00fee791958425051c8ffffeef8935b220dd3f97cc04da505217dadb"
+    },
+    "2.5.0": {
+     "published": "2026-12-18T07:22:37.743Z",
+     "outcome": "listed",
+     "server_name": "secure-filesystem-server",
+     "server_version": "2.5.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 18,
+     "manifest": "fcfbac7912e49ffb27f320bab22e169040a46af46d3e8a85630195b71d524df6"
     }
    }
   },
@@ -2070,6 +2088,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 9,
      "manifest": "9c0d83f4ba30258590dbe6706bcee26e74c58d03b9b9e2e656e1547763cad3ce"
+    },
+    "2.2.4": {
+     "published": "2026-12-18T07:21:35.732Z",
+     "outcome": "listed",
+     "server_name": "memory-server",
+     "server_version": "2.2.4",
+     "protocol_version": "2025-06-18",
+     "tool_count": 9,
+     "manifest": "e58cb10b9e15795285b0067c52c0f0887bdf3973e975103cf74f0d858ec4a4f7"
     }
    }
   },
@@ -2352,6 +2379,15 @@
      "outcome": "listed",
      "server_name": "sequential-thinking-server",
      "server_version": "2.2.1",
+     "protocol_version": "2025-06-18",
+     "tool_count": 1,
+     "manifest": "e65698559080100e45f9e97eb03664d48752706beca608018afcc549700d7c5c"
+    },
+    "2.2.2": {
+     "published": "2026-12-18T07:22:01.258Z",
+     "outcome": "listed",
+     "server_name": "sequential-thinking-server",
+     "server_version": "2.2.2",
      "protocol_version": "2025-06-18",
      "tool_count": 1,
      "manifest": "e65698559080100e45f9e97eb03664d48752706beca608018afcc549700d7c5c"
@@ -2666,6 +2702,15 @@
     },
     "2.6.2": {
      "published": "2026-12-10T15:30:04.834Z",
+     "outcome": "listed",
+     "server_name": "Notion API",
+     "server_version": "1.0.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 24,
+     "manifest": "f2219dedbbb8e5ddc20d894c01677da712d35ccf5d6f6fa73abc28ed71975036"
+    },
+    "2.7.0": {
+     "published": "2026-12-18T16:14:33.384Z",
      "outcome": "listed",
      "server_name": "Notion API",
      "server_version": "1.0.0",
@@ -3055,6 +3100,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 25,
      "manifest": "313fd12308c648ed737e6f71c2c1c81b22b45783acd8b81254d453d2b9067e89"
+    },
+    "0.0.88": {
+     "published": "2026-12-17T23:32:35.159Z",
+     "outcome": "listed",
+     "server_name": "Playwright",
+     "server_version": "1.67.0-alpha-2026-12-17",
+     "protocol_version": "2025-06-18",
+     "tool_count": 25,
+     "manifest": "7ba31ddfc7a6a776175a35c005dac3505def4193b2486e7bcc25c545b91f0aeb"
     }
    }
   },
@@ -3528,6 +3582,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 79,
      "manifest": "79f7d343025c789d3c50ad7de0fabbdc2f996f331abfa1be8386972ff4290534"
+    },
+    "4.9.0": {
+     "published": "2026-12-18T22:52:00.280Z",
+     "outcome": "listed",
+     "server_name": "Sentry MCP",
+     "server_version": "4.9.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 86,
+     "manifest": "61138f903840b120a81c6a2c5d0e76c785f7c892158ed08a99a4ac3a4c0991f4"
     }
    }
   },
@@ -4019,6 +4082,60 @@
      "protocol_version": "2025-06-18",
      "tool_count": 2,
      "manifest": "f17ec0edf3314ed2dfb3fe64f8916716cbcd4e01f16113feb8240fcde43f3861"
+    },
+    "4.9.10": {
+     "published": "2026-12-15T17:43:55.449Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.10",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "f17ec0edf3314ed2dfb3fe64f8916716cbcd4e01f16113feb8240fcde43f3861"
+    },
+    "4.9.11": {
+     "published": "2026-12-15T22:20:36.413Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.11",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
+    },
+    "4.9.12": {
+     "published": "2026-12-16T11:03:31.806Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.12",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
+    },
+    "4.9.13": {
+     "published": "2026-12-16T13:39:37.739Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.13",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
+    },
+    "4.9.14": {
+     "published": "2026-12-17T10:30:36.646Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.14",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
+    },
+    "4.9.15": {
+     "published": "2026-12-18T13:27:58.158Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.15",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
     }
    }
   },
@@ -4411,6 +4528,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 25,
      "manifest": "044ca1d6784864d624bb4400430a84ec2d04c3cfe951f6c992659b6990df751d"
+    },
+    "0.3.7": {
+     "published": "2026-12-18T12:03:42.600Z",
+     "outcome": "listed",
+     "server_name": "desktop-commander",
+     "server_version": "0.3.7",
+     "protocol_version": "2025-06-18",
+     "tool_count": 25,
+     "manifest": "044ca1d6784864d624bb4400430a84ec2d04c3cfe951f6c992659b6990df751d"
     }
    }
   },
@@ -4795,6 +4921,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 37,
      "manifest": "ad462c48f6d7ea09c65efb350a41f3ef01e267eb82b50c805a0d5870f9b24aed"
+    },
+    "1.17.0": {
+     "published": "2026-12-17T15:58:41.904Z",
+     "outcome": "listed",
+     "server_name": "chrome_devtools",
+     "server_version": "1.17.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 38,
+     "manifest": "035aa93df6b952aa8cb181be77bbb1b54f745c4e27172355104f17b4ecffa8dc"
     }
    }
   },
@@ -5158,6 +5293,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 3,
      "manifest": "fd20e9e0022198d55a88950825f21f4cb592a079ab3ee12d5629e4a47dbe0bd8"
+    },
+    "3.7.0": {
+     "published": "2026-12-19T03:35:56.567Z",
+     "outcome": "listed",
+     "server_name": "exa-search-server",
+     "server_version": "3.7.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 3,
+     "manifest": "fd20e9e0022198d55a88950825f21f4cb592a079ab3ee12d5629e4a47dbe0bd8"
     }
    }
   },
@@ -5518,6 +5662,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 2,
      "manifest": "d2f39df683cce742dce9d195675e0574fb1147ad6616812f11fafb818cdf80fa"
+    },
+    "0.13.3": {
+     "published": "2026-12-17T20:42:58.757Z",
+     "outcome": "listed",
+     "server_name": "Figma MCP Server",
+     "server_version": "0.13.3",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "1b0b4122b6f933dee652308a37d22c84c74775fa81ad4274b49db1d9190d59d3"
     }
    }
   },
@@ -5919,6 +6072,33 @@
      "protocol_version": "2025-06-18",
      "tool_count": 39,
      "manifest": "3b71f149bcfdd2e05bccecebe135caba1c0a38ab9d66f3c629a4b30353e15c36"
+    },
+    "3.44.0": {
+     "published": "2026-12-17T05:41:26.385Z",
+     "outcome": "listed",
+     "server_name": "firecrawl-fastmcp",
+     "server_version": "3.44.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 39,
+     "manifest": "5ad04c356bf4cc355802e556bf9101e39508fd3ebc82490590b06b92c2191fa7"
+    },
+    "3.45.0": {
+     "published": "2026-12-17T17:21:58.456Z",
+     "outcome": "listed",
+     "server_name": "firecrawl-fastmcp",
+     "server_version": "3.45.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 39,
+     "manifest": "4b47ea4575c40fbfd95aca7c9c6f9aa701972f02628c4019071587507df625bb"
+    },
+    "3.46.0": {
+     "published": "2026-12-19T01:36:32.122Z",
+     "outcome": "listed",
+     "server_name": "firecrawl-fastmcp",
+     "server_version": "3.46.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 43,
+     "manifest": "f7f5c06e1a9961ba5e9c0d6e25a30c397ead35d2a517b945090fcfd776daa90e"
     }
    }
   },
@@ -6669,6 +6849,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 31,
      "manifest": "6a53a3114e5f7d232fdef48097af8c35b1a1da827201c7559fcf659ee8c17028"
+    },
+    "3.6.0": {
+     "published": "2026-12-15T17:05:17.784Z",
+     "outcome": "listed",
+     "server_name": "MongoDB MCP Server",
+     "server_version": "3.6.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 31,
+     "manifest": "463442dd1458f0d36b92ceb278d3ccfc3f08543bbc31a489ab986e46d18b093c"
     }
    }
   },
