@@ -1,0 +1,73 @@
+[
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Return the Markdown text of a page on airedteamingservices.com, given its path (for example /guides/).",
+  "input_schema": {
+   "properties": {
+    "path": {
+     "description": "Path starting with /",
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "type": "object"
+  },
+  "name": "get_page",
+  "output_schema": {},
+  "title": "Read a page as Markdown"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Return the form URL and email address a person can use to contact Excession Labs. This tool does not send anything.",
+  "input_schema": {
+   "properties": {},
+   "type": "object"
+  },
+  "name": "how_to_contact",
+  "output_schema": {},
+  "title": "How to contact Excession Labs"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true
+  },
+  "description": "Search the guides, service pages and research on airedteamingservices.com. Returns titles, URLs and one-line summaries.",
+  "input_schema": {
+   "properties": {
+    "limit": {
+     "default": 8,
+     "description": "Maximum number of results to return (1 to 20)",
+     "maximum": 20,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "query": {
+     "description": "Words to search for",
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "search_site",
+  "output_schema": {},
+  "title": "Search airedteamingservices.com"
+ }
+]

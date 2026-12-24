@@ -1,0 +1,1578 @@
+[
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "readOnlyHint": false,
+   "title": "Create a sales receipt"
+  },
+  "description": "WRITE: Record ONE sale as a receipt in Loyverse, for example a sale reported in chat or made in another system. It counts in sales reports like a sale at the till and can lower tracked stock. A receipt cannot be edited or deleted through the API. Without `confirm` the call only checks the ids and previews names, prices and warnings; after the user's OK, call again with confirm true and the preview_code. Loyverse takes one payment per receipt and calculates its amount. A sale that looks like an existing one is refused unless allow_duplicate is true; create receipts one at a time, never in parallel. Loyverse: POST /receipts.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "allow_duplicate": {
+     "description": "Create the sale although one like it exists. Only when the user says it is a different sale; needs its own preview.",
+     "type": "boolean"
+    },
+    "confirm": {
+     "description": "false (default) previews the sale; true creates the receipt (needs preview_code).",
+     "type": "boolean"
+    },
+    "customer_id": {
+     "description": "Loyalty customer id.",
+     "pattern": "^[A-Za-z0-9_-]+$",
+     "type": "string"
+    },
+    "discounts": {
+     "description": "Existing discounts used in this sale.",
+     "items": {
+      "properties": {
+       "id": {
+        "description": "Discount id, from loyverse_list_discounts.",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "type": "string"
+       },
+       "money_amount": {
+        "description": "Amount off. Only for VARIABLE_AMOUNT and DISCOUNT_BY_POINTS.",
+        "minimum": 0,
+        "type": "number"
+       },
+       "percentage": {
+        "description": "Percent off. Only for a VARIABLE_PERCENT discount.",
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number"
+       },
+       "scope": {
+        "description": "RECEIPT: the whole sale. LINE_ITEM: only lines that name it in discount_ids.",
+        "enum": [
+         "RECEIPT",
+         "LINE_ITEM"
+        ],
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "scope"
+      ],
+      "type": "object"
+     },
+     "maxItems": 20,
+     "type": "array"
+    },
+    "employee_id": {
+     "description": "Employee id.",
+     "pattern": "^[A-Za-z0-9_-]+$",
+     "type": "string"
+    },
+    "expected_total": {
+     "description": "What the customer paid in total, when the user named it. The tool warns when the receipt total is different.",
+     "minimum": 0,
+     "type": "number"
+    },
+    "line_items": {
+     "description": "The items sold.",
+     "items": {
+      "properties": {
+       "cost": {
+        "description": "Cost of one item. Omit to use the variant's cost.",
+        "minimum": 0,
+        "type": "number"
+       },
+       "discount_ids": {
+        "description": "Ids of LINE_ITEM discounts from `discounts` that apply to this line.",
+        "items": {
+         "description": "The discount id.",
+         "pattern": "^[A-Za-z0-9_-]+$",
+         "type": "string"
+        },
+        "maxItems": 10,
+        "type": "array"
+       },
+       "modifiers": {
+        "description": "Chosen modifier options, from loyverse_list_modifiers.",
+        "items": {
+         "properties": {
+          "modifier_option_id": {
+           "description": "The modifier option id.",
+           "pattern": "^[A-Za-z0-9_-]+$",
+           "type": "string"
+          },
+          "price": {
+           "description": "Price of the option.",
+           "type": "number"
+          }
+         },
+         "required": [
+          "modifier_option_id"
+         ],
+         "type": "object"
+        },
+        "maxItems": 20,
+        "type": "array"
+       },
+       "note": {
+        "description": "Line note.",
+        "minLength": 1,
+        "type": "string"
+       },
+       "price": {
+        "description": "Price of one item, without discounts, modifiers and added taxes. Omit to use the store price. Required when the item has no fixed price.",
+        "minimum": 0,
+        "type": "number"
+       },
+       "quantity": {
+        "description": "Quantity sold.",
+        "exclusiveMinimum": 0,
+        "type": "number"
+       },
+       "tax_ids": {
+        "description": "Tax ids for this line, from loyverse_list_taxes. Pass the item's own tax_ids to tax it as the till does.",
+        "items": {
+         "description": "The tax id.",
+         "pattern": "^[A-Za-z0-9_-]+$",
+         "type": "string"
+        },
+        "maxItems": 10,
+        "type": "array"
+       },
+       "variant_id": {
+        "description": "Item variant id, from loyverse_list_variants or loyverse_list_items.",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "type": "string"
+       }
+      },
+      "required": [
+       "variant_id",
+       "quantity"
+      ],
+      "type": "object"
+     },
+     "maxItems": 100,
+     "minItems": 1,
+     "type": "array"
+    },
+    "note": {
+     "description": "Receipt note.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "order": {
+     "description": "Order name or number. Best duplicate guard: give each sale from another system its own number.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "payment_type_id": {
+     "description": "How the customer paid: a payment type id, from loyverse_list_payment_types.",
+     "pattern": "^[A-Za-z0-9_-]+$",
+     "type": "string"
+    },
+    "preview_code": {
+     "description": "The preview_code of the preview that the user approved, valid for 30 minutes. Required with confirm true.",
+     "type": "string"
+    },
+    "receipt_date": {
+     "description": "Time of the sale, ISO 8601 with Z or an offset, e.g. 2026-03-30T18:30:00+02:00. Also the payment time. Omit for a sale made now.",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$",
+     "type": "string"
+    },
+    "source": {
+     "description": "Where the sale comes from, e.g. Phone orders. Omit for Loyverse's default.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "store_id": {
+     "description": "Store id, from loyverse_list_stores.",
+     "pattern": "^[A-Za-z0-9_-]+$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "store_id",
+    "line_items",
+    "payment_type_id"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_create_receipt",
+  "output_schema": {},
+  "title": "Create a sales receipt"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "Get one customer"
+  },
+  "description": "Fetch a single customer by id, with visits, total spent and points balance. Loyverse: GET /customers/{customer_id}.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "customer_id": {
+     "description": "The customer id (UUID).",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "customer_id"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_get_customer",
+  "output_schema": {},
+  "title": "Get one customer"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "Get one item"
+  },
+  "description": "Fetch a single catalog item by id, with its variants. Loyverse: GET /items/{item_id}.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "item_id": {
+     "description": "The item id (UUID).",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "item_id"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_get_item",
+  "output_schema": {},
+  "title": "Get one item"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "Get the merchant"
+  },
+  "description": "Fetch the merchant account this token belongs to — business name, email, country and currency. A cheap way to confirm the token works. Loyverse: GET /merchant/.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {},
+   "type": "object"
+  },
+  "name": "loyverse_get_merchant",
+  "output_schema": {},
+  "title": "Get the merchant"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "Get one modifier"
+  },
+  "description": "Fetch a single modifier by id, with its modifier options and prices. Loyverse: GET /modifiers/{modifier_id}.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "modifier_id": {
+     "description": "The modifier id.",
+     "pattern": "^[A-Za-z0-9_-]+$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "modifier_id"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_get_modifier",
+  "output_schema": {},
+  "title": "Get one modifier"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "Get one receipt"
+  },
+  "description": "Fetch a single receipt by its receipt number (e.g. 2-1008), with line items, modifiers, discounts, taxes and payments. Loyverse: GET /receipts/{receipt_number}.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "receipt_number": {
+     "description": "The receipt number, e.g. 2-1008.",
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "receipt_number"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_get_receipt",
+  "output_schema": {},
+  "title": "Get one receipt"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "Get one shift"
+  },
+  "description": "Fetch a single cash-register shift by id, with its sales, refunds and payment totals. Loyverse: GET /shifts/{shift_id}.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "shift_id": {
+     "description": "The shift id.",
+     "pattern": "^[A-Za-z0-9_-]+$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "shift_id"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_get_shift",
+  "output_schema": {},
+  "title": "Get one shift"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "Get one tax"
+  },
+  "description": "Fetch a single tax by id, with its rate, INCLUDED or ADDED type and stores. Loyverse: GET /taxes/{tax_id}.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "tax_id": {
+     "description": "The tax id.",
+     "pattern": "^[A-Za-z0-9_-]+$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "tax_id"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_get_tax",
+  "output_schema": {},
+  "title": "Get one tax"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "Get one item variant"
+  },
+  "description": "Fetch a single item variant (SKU) by id, with its price, cost and per-store pricing. Loyverse: GET /variants/{variant_id}.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "variant_id": {
+     "description": "The variant id (UUID).",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "variant_id"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_get_variant",
+  "output_schema": {},
+  "title": "Get one item variant"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List categories"
+  },
+  "description": "List item categories. Loyverse: GET /categories.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "categories_ids": {
+     "description": "Comma-separated list of category ids to return.",
+     "type": "string"
+    },
+    "cursor": {
+     "description": "The `cursor` from the previous page's response. Omit for the first page.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Page size, 1-250 (Loyverse default 50).",
+     "maximum": 250,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "show_deleted": {
+     "description": "Also return soft-deleted records (they carry deleted_at).",
+     "type": "boolean"
+    },
+    "skip": {
+     "description": "Rows to skip at the start of this page only (default 0). When a reply has _continue_with, call again with the same arguments and those values. For the next page, leave skip out.",
+     "maximum": 249,
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_categories",
+  "output_schema": {},
+  "title": "List categories"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List customers"
+  },
+  "description": "List loyalty customers, newest first, with visits, total spent and points balance. Filter by email or ids. Loyverse: GET /customers.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "created_at_max": {
+     "description": "Only records created at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only records created at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "cursor": {
+     "description": "The `cursor` from the previous page's response. Omit for the first page.",
+     "type": "string"
+    },
+    "customer_ids": {
+     "description": "Comma-separated list of customer ids to return.",
+     "type": "string"
+    },
+    "email": {
+     "description": "Only the customer with this email.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Page size, 1-250 (Loyverse default 50).",
+     "maximum": 250,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "skip": {
+     "description": "Rows to skip at the start of this page only (default 0). When a reply has _continue_with, call again with the same arguments and those values. For the next page, leave skip out.",
+     "maximum": 249,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "updated_at_max": {
+     "description": "Only records updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only records updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_customers",
+  "output_schema": {},
+  "title": "List customers"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List discounts"
+  },
+  "description": "List configured discounts (fixed/variable percent or amount, discount-by-points) and where they apply. Loyverse: GET /discounts.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "created_at_max": {
+     "description": "Only records created at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only records created at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "discount_ids": {
+     "description": "Comma-separated list of discount ids to return.",
+     "type": "string"
+    },
+    "show_deleted": {
+     "description": "Also return soft-deleted records (they carry deleted_at).",
+     "type": "boolean"
+    },
+    "updated_at_max": {
+     "description": "Only records updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only records updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_discounts",
+  "output_schema": {},
+  "title": "List discounts"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List employees"
+  },
+  "description": "List employees, with the stores each can access and whether they are the owner. Loyverse: GET /employees.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "created_at_max": {
+     "description": "Only records created at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only records created at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "cursor": {
+     "description": "The `cursor` from the previous page's response. Omit for the first page.",
+     "type": "string"
+    },
+    "employee_ids": {
+     "description": "Comma-separated list of employee ids to return.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Page size, 1-250 (Loyverse default 50).",
+     "maximum": 250,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "show_deleted": {
+     "description": "Also return soft-deleted records (they carry deleted_at).",
+     "type": "boolean"
+    },
+    "skip": {
+     "description": "Rows to skip at the start of this page only (default 0). When a reply has _continue_with, call again with the same arguments and those values. For the next page, leave skip out.",
+     "maximum": 249,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "updated_at_max": {
+     "description": "Only records updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only records updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_employees",
+  "output_schema": {},
+  "title": "List employees"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List inventory levels"
+  },
+  "description": "List current stock (`in_stock`) per variant per store. Filter by stores and/or variants — the answer to 'what is running low?'. Loyverse: GET /inventory.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "cursor": {
+     "description": "The `cursor` from the previous page's response. Omit for the first page.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Page size, 1-250 (Loyverse default 50).",
+     "maximum": 250,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "skip": {
+     "description": "Rows to skip at the start of this page only (default 0). When a reply has _continue_with, call again with the same arguments and those values. For the next page, leave skip out.",
+     "maximum": 249,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "store_ids": {
+     "description": "Comma-separated store ids.",
+     "type": "string"
+    },
+    "updated_at_max": {
+     "description": "Only levels updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only levels updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "variant_ids": {
+     "description": "Comma-separated variant ids.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_inventory",
+  "output_schema": {},
+  "title": "List inventory levels"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List items"
+  },
+  "description": "List catalog items with their variants (SKU, barcode, price, cost, per-store pricing), category, taxes and modifiers. Loyverse: GET /items.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "created_at_max": {
+     "description": "Only records created at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only records created at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "cursor": {
+     "description": "The `cursor` from the previous page's response. Omit for the first page.",
+     "type": "string"
+    },
+    "items_ids": {
+     "description": "Comma-separated list of item ids to return.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Page size, 1-250 (Loyverse default 50).",
+     "maximum": 250,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "show_deleted": {
+     "description": "Also return soft-deleted records (they carry deleted_at).",
+     "type": "boolean"
+    },
+    "skip": {
+     "description": "Rows to skip at the start of this page only (default 0). When a reply has _continue_with, call again with the same arguments and those values. For the next page, leave skip out.",
+     "maximum": 249,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "updated_at_max": {
+     "description": "Only records updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only records updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_items",
+  "output_schema": {},
+  "title": "List items"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List modifiers"
+  },
+  "description": "List modifiers (add-ons and options such as sizes or toppings), with their modifier options and prices. Loyverse: GET /modifiers.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "created_at_max": {
+     "description": "Only records created at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only records created at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "cursor": {
+     "description": "The `cursor` from the previous page's response. Omit for the first page.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Page size, 1-250 (Loyverse default 50).",
+     "maximum": 250,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "modifier_ids": {
+     "description": "Comma-separated list of modifier ids to return.",
+     "type": "string"
+    },
+    "show_deleted": {
+     "description": "Also return soft-deleted records (they carry deleted_at).",
+     "type": "boolean"
+    },
+    "skip": {
+     "description": "Rows to skip at the start of this page only (default 0). When a reply has _continue_with, call again with the same arguments and those values. For the next page, leave skip out.",
+     "maximum": 249,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "updated_at_max": {
+     "description": "Only records updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only records updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_modifiers",
+  "output_schema": {},
+  "title": "List modifiers"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List payment types"
+  },
+  "description": "List the payment types (cash, card, integrated terminals…) and the stores where each is available. Receipt payments reference these ids. Loyverse: GET /payment_types.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "created_at_max": {
+     "description": "Only records created at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only records created at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "payment_type_ids": {
+     "description": "Comma-separated list of payment type ids to return.",
+     "type": "string"
+    },
+    "show_deleted": {
+     "description": "Also return soft-deleted records (they carry deleted_at).",
+     "type": "boolean"
+    },
+    "updated_at_max": {
+     "description": "Only records updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only records updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_payment_types",
+  "output_schema": {},
+  "title": "List payment types"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List receipts"
+  },
+  "description": "List sales and refund receipts, newest first, with line items, payments, discounts and taxes. Filter by store, time range or receipt numbers — the core of any sales question. Loyverse: GET /receipts.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "before_receipt_number": {
+     "description": "Only receipts created up to the receipt with this number.",
+     "type": "string"
+    },
+    "created_at_max": {
+     "description": "Only records created at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only records created at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "cursor": {
+     "description": "The `cursor` from the previous page's response. Omit for the first page.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Page size, 1-250 (Loyverse default 50).",
+     "maximum": 250,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "order": {
+     "description": "Only receipts with this order name/number.",
+     "type": "string"
+    },
+    "receipt_numbers": {
+     "description": "Comma-separated receipt numbers to return, e.g. 2-1008,2-1009.",
+     "type": "string"
+    },
+    "since_receipt_number": {
+     "description": "Only receipts created at or after the receipt with this number.",
+     "type": "string"
+    },
+    "skip": {
+     "description": "Rows to skip at the start of this page only (default 0). When a reply has _continue_with, call again with the same arguments and those values. For the next page, leave skip out.",
+     "maximum": 249,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "source": {
+     "description": "Only receipts from this source (e.g. an app name).",
+     "type": "string"
+    },
+    "store_id": {
+     "description": "Only receipts from this store.",
+     "type": "string"
+    },
+    "updated_at_max": {
+     "description": "Only records updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only records updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_receipts",
+  "output_schema": {},
+  "title": "List receipts"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List shifts"
+  },
+  "description": "List cash-register shifts with their cash, gross/net sales, refunds, discounts, taxes, per-payment-type totals and pay-in/pay-out movements — the end-of-day view. Loyverse: GET /shifts.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "created_at_max": {
+     "description": "Only shifts opened at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only shifts opened at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "cursor": {
+     "description": "The `cursor` from the previous page's response. Omit for the first page.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Page size, 1-250 (Loyverse default 50).",
+     "maximum": 250,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "skip": {
+     "description": "Rows to skip at the start of this page only (default 0). When a reply has _continue_with, call again with the same arguments and those values. For the next page, leave skip out.",
+     "maximum": 249,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "store_ids": {
+     "description": "Comma-separated list of store ids to return.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_shifts",
+  "output_schema": {},
+  "title": "List shifts"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List stores"
+  },
+  "description": "List the merchant's stores (locations) with their addresses. Store ids are what the receipt, shift and inventory filters take. Loyverse: GET /stores.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "created_at_max": {
+     "description": "Only records created at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only records created at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "show_deleted": {
+     "description": "Also return soft-deleted records (they carry deleted_at).",
+     "type": "boolean"
+    },
+    "store_ids": {
+     "description": "Comma-separated list of store ids to return.",
+     "type": "string"
+    },
+    "updated_at_max": {
+     "description": "Only records updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only records updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_stores",
+  "output_schema": {},
+  "title": "List stores"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List suppliers"
+  },
+  "description": "List suppliers with their contact details. Loyverse: GET /suppliers/.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "cursor": {
+     "description": "The `cursor` from the previous page's response. Omit for the first page.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Page size, 1-250 (Loyverse default 50).",
+     "maximum": 250,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "show_deleted": {
+     "description": "Also return soft-deleted records (they carry deleted_at).",
+     "type": "boolean"
+    },
+    "skip": {
+     "description": "Rows to skip at the start of this page only (default 0). When a reply has _continue_with, call again with the same arguments and those values. For the next page, leave skip out.",
+     "maximum": 249,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "suppliers_ids": {
+     "description": "Comma-separated list of supplier ids to return.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_suppliers",
+  "output_schema": {},
+  "title": "List suppliers"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List taxes"
+  },
+  "description": "List taxes with their rate, whether they are INCLUDED in or ADDED to the price, and the stores they apply in. Loyverse: GET /taxes.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "created_at_max": {
+     "description": "Only records created at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only records created at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "show_deleted": {
+     "description": "Also return soft-deleted records (they carry deleted_at).",
+     "type": "boolean"
+    },
+    "tax_ids": {
+     "description": "Comma-separated list of tax ids to return.",
+     "type": "string"
+    },
+    "updated_at_max": {
+     "description": "Only records updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only records updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_taxes",
+  "output_schema": {},
+  "title": "List taxes"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": true,
+   "title": "List item variants"
+  },
+  "description": "List item variants — the sellable SKUs — optionally for given items or one SKU. Variant ids are what inventory levels are keyed on. Loyverse: GET /variants.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "created_at_max": {
+     "description": "Only records created at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "created_at_min": {
+     "description": "Only records created at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "cursor": {
+     "description": "The `cursor` from the previous page's response. Omit for the first page.",
+     "type": "string"
+    },
+    "items_ids": {
+     "description": "Comma-separated item ids whose variants to return.",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Page size, 1-250 (Loyverse default 50).",
+     "maximum": 250,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "show_deleted": {
+     "description": "Also return soft-deleted records (they carry deleted_at).",
+     "type": "boolean"
+    },
+    "skip": {
+     "description": "Rows to skip at the start of this page only (default 0). When a reply has _continue_with, call again with the same arguments and those values. For the next page, leave skip out.",
+     "maximum": 249,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "sku": {
+     "description": "Only the variant with this SKU.",
+     "type": "string"
+    },
+    "updated_at_max": {
+     "description": "Only records updated at or before this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "updated_at_min": {
+     "description": "Only records updated at or after this time (ISO 8601 UTC, e.g. 2026-03-30T18:30:00.000Z).",
+     "type": "string"
+    },
+    "variants_ids": {
+     "description": "Comma-separated list of variant ids to return.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_list_variants",
+  "output_schema": {},
+  "title": "List item variants"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "title": "Set inventory levels"
+  },
+  "description": "Set the ABSOLUTE stock (`stock_after`) of one or more variants at given stores — e.g. after a stock count. This overwrites the current level rather than adding to it; read the current levels with loyverse_list_inventory first so they can be restored. Loyverse: POST /inventory.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "inventory_levels": {
+     "description": "The stock levels to set.",
+     "items": {
+      "properties": {
+       "stock_after": {
+        "description": "The new stock level for that variant at that store.",
+        "type": "number"
+       },
+       "store_id": {
+        "description": "The store id.",
+        "minLength": 1,
+        "type": "string"
+       },
+       "variant_id": {
+        "description": "The item variant id.",
+        "minLength": 1,
+        "type": "string"
+       }
+      },
+      "required": [
+       "variant_id",
+       "store_id",
+       "stock_after"
+      ],
+      "type": "object"
+     },
+     "maxItems": 250,
+     "minItems": 1,
+     "type": "array"
+    }
+   },
+   "required": [
+    "inventory_levels"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_set_inventory_levels",
+  "output_schema": {},
+  "title": "Set inventory levels"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "title": "Create or update a category"
+  },
+  "description": "Create an item category, or rename/recolor one by passing its `id`. Loyverse: POST /categories.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "color": {
+     "description": "Display color on the POS.",
+     "enum": [
+      "GREY",
+      "RED",
+      "PINK",
+      "ORANGE",
+      "GREEN",
+      "BLUE",
+      "PURPLE"
+     ],
+     "type": "string"
+    },
+    "id": {
+     "description": "Existing category id to update. Omit to create.",
+     "type": "string"
+    },
+    "name": {
+     "description": "The category name (required).",
+     "maxLength": 64,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_upsert_category",
+  "output_schema": {},
+  "title": "Create or update a category"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "title": "Create or update a customer"
+  },
+  "description": "Create a loyalty customer, or update one by passing its `id`. Loyverse does not document whether omitted fields survive an update, so on update fetch the customer first and send the full record. Loyverse: POST /customers.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "address": {
+     "description": "Street address.",
+     "maxLength": 192,
+     "type": "string"
+    },
+    "city": {
+     "description": "City, town or village.",
+     "maxLength": 64,
+     "type": "string"
+    },
+    "country_code": {
+     "description": "Two-letter ISO 3166-1 alpha-2 country code, e.g. US.",
+     "pattern": "^[A-Za-z]{2}$",
+     "type": "string"
+    },
+    "customer_code": {
+     "description": "Your own customer code (e.g. a loyalty card number).",
+     "maxLength": 40,
+     "type": "string"
+    },
+    "email": {
+     "description": "Email address.",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "id": {
+     "description": "Existing customer id to update. Omit to create.",
+     "type": "string"
+    },
+    "name": {
+     "description": "The customer's name (required).",
+     "maxLength": 64,
+     "minLength": 1,
+     "type": "string"
+    },
+    "note": {
+     "description": "A note about the customer.",
+     "maxLength": 255,
+     "type": "string"
+    },
+    "phone_number": {
+     "description": "Phone number.",
+     "maxLength": 15,
+     "type": "string"
+    },
+    "postal_code": {
+     "description": "Postal / ZIP code.",
+     "maxLength": 20,
+     "type": "string"
+    },
+    "region": {
+     "description": "Province, state or prefecture.",
+     "maxLength": 64,
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_upsert_customer",
+  "output_schema": {},
+  "title": "Create or update a customer"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "readOnlyHint": false,
+   "title": "Create or update a discount"
+  },
+  "description": "WRITE: Create a discount, or update one by passing its `id`. Updates return the previous values. Ask the user before changing a discount the till applies. Loyverse: POST /discounts.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "discount_amount": {
+     "description": "Amount off. Only for FIXED_AMOUNT.",
+     "maximum": 999999.99,
+     "minimum": 0.01,
+     "type": "number"
+    },
+    "discount_percent": {
+     "description": "Percent off. Only for FIXED_PERCENT.",
+     "maximum": 100,
+     "minimum": 0.01,
+     "type": "number"
+    },
+    "id": {
+     "description": "Existing discount id to update. Omit to create.",
+     "maxLength": 100,
+     "minLength": 1,
+     "type": "string"
+    },
+    "name": {
+     "description": "Discount name (required on create).",
+     "maxLength": 40,
+     "minLength": 1,
+     "type": "string"
+    },
+    "restricted_access": {
+     "description": "Require a password on the POS to apply it.",
+     "type": "boolean"
+    },
+    "stores": {
+     "description": "Store ids where it applies. Omit to keep the current stores (on create: all stores).",
+     "items": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "type": {
+     "description": "Discount type (required on create).",
+     "enum": [
+      "FIXED_PERCENT",
+      "FIXED_AMOUNT",
+      "VARIABLE_PERCENT",
+      "VARIABLE_AMOUNT",
+      "DISCOUNT_BY_POINTS"
+     ],
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_upsert_discount",
+  "output_schema": {},
+  "title": "Create or update a discount"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "readOnlyHint": false,
+   "title": "Create or update a catalog item"
+  },
+  "description": "Register one new item or edit the name, description, category or reference of an existing item. Use an existing item ID to update. SKU and price are available on creation. Loyverse: POST /items (requires ITEMS_WRITE).",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "category_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Category ID, or null to remove the category."
+    },
+    "description": {
+     "maxLength": 32768,
+     "minLength": 1,
+     "type": "string"
+    },
+    "item_id": {
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "type": "string"
+    },
+    "item_name": {
+     "maxLength": 64,
+     "minLength": 1,
+     "type": "string"
+    },
+    "price": {
+     "description": "Fixed price of a new item's default variant.",
+     "minimum": 0,
+     "type": "number"
+    },
+    "reference_id": {
+     "maxLength": 128,
+     "type": "string"
+    },
+    "sku": {
+     "description": "SKU of a new item's default variant.",
+     "maxLength": 40,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_upsert_item",
+  "output_schema": {},
+  "title": "Create or update a catalog item"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "readOnlyHint": false,
+   "title": "Create or update a modifier"
+  },
+  "description": "WRITE: Create a modifier (an add-on or option group), or update one by passing its `id`. An update never drops an existing option; updates return the previous values. Ask the user before changing a live modifier. Loyverse: POST /modifiers.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "id": {
+     "description": "Existing modifier id to update. Omit to create.",
+     "pattern": "^[A-Za-z0-9_-]+$",
+     "type": "string"
+    },
+    "modifier_options": {
+     "description": "On create: the options (at least one). On update: omit to keep the options; otherwise the full list, which must include every current option id.",
+     "items": {
+      "properties": {
+       "id": {
+        "description": "Existing option id. Omit to add a new option.",
+        "minLength": 1,
+        "type": "string"
+       },
+       "name": {
+        "description": "Option name (required for a new option).",
+        "minLength": 1,
+        "type": "string"
+       },
+       "position": {
+        "description": "Position in the option list.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "price": {
+        "description": "Option price.",
+        "type": "number"
+       }
+      },
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "name": {
+     "description": "Modifier name (required on create).",
+     "maxLength": 40,
+     "minLength": 1,
+     "type": "string"
+    },
+    "position": {
+     "description": "Position in the modifier list.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "stores": {
+     "description": "Store ids where the modifier is available.",
+     "items": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_upsert_modifier",
+  "output_schema": {},
+  "title": "Create or update a modifier"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "title": "Create or update a supplier"
+  },
+  "description": "Create a supplier, or update one by passing its `id`. Loyverse does not document whether omitted fields survive an update, so on update send the full record. Loyverse: POST /suppliers/.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "address_1": {
+     "description": "Address line 1.",
+     "maxLength": 192,
+     "type": "string"
+    },
+    "address_2": {
+     "description": "Address line 2.",
+     "maxLength": 192,
+     "type": "string"
+    },
+    "city": {
+     "description": "City, town or village.",
+     "maxLength": 64,
+     "type": "string"
+    },
+    "contact": {
+     "description": "Contact person's name.",
+     "maxLength": 64,
+     "type": "string"
+    },
+    "country_code": {
+     "description": "Two-letter ISO 3166-1 alpha-2 country code, e.g. US.",
+     "pattern": "^[A-Za-z]{2}$",
+     "type": "string"
+    },
+    "email": {
+     "description": "Email address.",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "id": {
+     "description": "Existing supplier id to update. Omit to create.",
+     "type": "string"
+    },
+    "name": {
+     "description": "The supplier company name (required).",
+     "maxLength": 64,
+     "minLength": 1,
+     "type": "string"
+    },
+    "note": {
+     "description": "A note about the supplier.",
+     "maxLength": 500,
+     "type": "string"
+    },
+    "phone_number": {
+     "description": "Phone number.",
+     "maxLength": 15,
+     "type": "string"
+    },
+    "postal_code": {
+     "description": "Postal / ZIP code.",
+     "maxLength": 20,
+     "type": "string"
+    },
+    "region": {
+     "description": "Province, state or prefecture.",
+     "maxLength": 64,
+     "type": "string"
+    },
+    "website": {
+     "description": "Website URL.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "name": "loyverse_upsert_supplier",
+  "output_schema": {},
+  "title": "Create or update a supplier"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "readOnlyHint": false,
+   "title": "Create or update a tax"
+  },
+  "description": "WRITE: Create a tax, or change one by passing its `id`. A tax changes what the till charges: without `confirm` the call only previews, and updates show current and proposed values. Ask the user before setting confirm to true. Loyverse: POST /taxes.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "confirm": {
+     "description": "false (default) previews the change; true saves it.",
+     "type": "boolean"
+    },
+    "id": {
+     "description": "Existing tax id to change. Omit to create.",
+     "pattern": "^[A-Za-z0-9_-]+$",
+     "type": "string"
+    },
+    "name": {
+     "description": "Tax name (required on create).",
+     "minLength": 1,
+     "type": "string"
+    },
+    "rate": {
+     "description": "Tax rate in percent, e.g. 5.255 for 5.255%. Required on create.",
+     "maximum": 100,
+     "minimum": 0,
+     "type": "number"
+    },
+    "stores": {
+     "description": "Store ids where the tax applies.",
+     "items": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "type": {
+     "description": "INCLUDED in the item price, or ADDED to it (required on create).",
+     "enum": [
+      "INCLUDED",
+      "ADDED"
+     ],
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "loyverse_upsert_tax",
+  "output_schema": {},
+  "title": "Create or update a tax"
+ }
+]
