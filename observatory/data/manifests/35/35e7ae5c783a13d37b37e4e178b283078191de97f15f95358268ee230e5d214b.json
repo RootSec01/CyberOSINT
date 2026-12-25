@@ -1,0 +1,2617 @@
+[
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Check a payee's bank details"
+  },
+  "description": "Checks a payee's bank details before the user pays: the bank, the IBAN, a sanctions screen of the bank and its country, the bank's correspondents for the currency and a typical arrival time, in one `verdict`: ok, check or stop.\n\nUse it when the user has an invoice or new bank details and has not paid yet. Give a BIC, an IBAN or both, and the currency. It is no help with a payment already sent, and the payee's own name is sanctions_screen's part.\n\nHow to read it: \"stop\" means do not pay, \"check\" means a person looks first, \"ok\" means these checks found no risk. Give `reasons` and `summary` as they are written, and leave the decision to the payer. `on_record`, when present, names adverse media or a regulator's entry about the bank: tell the user, it does not change the verdict. On `screen_unfinished` run it again in a minute.\n\nLimits: it does not read account numbers, US routing numbers or the payee's name.\n\nWithout a plan it answers the bank and the IBAN only, and never ok. The key rides on the connection (a KEY or Authorization: Bearer header), never in the call. A test key answers three calls in full: bank_details_check(iban=\"DE89370400440532013000\", currency=\"EUR\"); bank_details_check(iban=\"FR7630004000010000000000136\", bic=\"SOGEFRPP\", currency=\"EUR\"); bank_details_check(bic=\"MELIIRTH\", currency=\"USD\").\n\nExample: bank_details_check(iban=\"FR7630004000010000000000136\", currency=\"EUR\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "bic": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The payee bank's BIC, 8 or 11 characters, e.g. BNPAFRPP. Lower case is fine. Optional with an IBAN; needed for China, Hong Kong, India, the US."
+    },
+    "currency": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The payment currency, three letters, e.g. USD. Lower case is fine. Without it the verdict is check (currency_needed): no correspondents and no arrival time."
+    },
+    "iban": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The payee's IBAN. Spaces and lower case are fine. Needed where the bank's country uses IBANs (Europe, the Gulf, Turkey); leave it out for a BIC-only payee."
+    }
+   },
+   "type": "object"
+  },
+  "name": "bank_details_check",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Check a payee's bank details"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": true,
+   "readOnlyHint": true,
+   "title": "Bank holidays and payment impact"
+  },
+  "description": "Lists a country's bank and public holidays for a year, and says what they mean for a payment now: whether banks work today, the holidays just past and just ahead, and the next business day.\n\nUse it to see whether a holiday explains a slow payment or will slow the next one. For a single date is_business_day_check answers shorter; the settlement day of a payment is in value_date.\n\nHow to read it: a holiday delays a payment only if it falls on or after the send date and has `costs_a_business_day: true`. For the working days a payment has taken, quote `elapsed_business_days_by_send_date` rather than counting. The recent holidays are those of the last 14 days, in this country and this calendar year: an empty list rules out only those.\n\nExample: bank_holidays(\"DE\", 2026)",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "country_code": {
+     "description": "ISO 3166-1 alpha-2 country code, e.g. \"US\", \"DE\", \"GB\".",
+     "type": "string"
+    },
+    "year": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Calendar year, 2020-2030 (default: the current year). Values outside the range are clamped."
+    }
+   },
+   "required": [
+    "country_code"
+   ],
+   "type": "object"
+  },
+  "name": "bank_holidays",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Bank holidays and payment impact"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Banks that use a given correspondent"
+  },
+  "description": "Lists the banks of a country that hold an account for a currency at a given correspondent bank, by BIC and name.\n\nUse it to find who in a country can be reached through a correspondent. One bank's own correspondents and account numbers are in ssi_lookup.\n\nLimits: correspondent, currency and country are all required. Up to four pages; `name_prefix` narrows a long list. A bank that is not in it may still have such an account.\n\nNeeds an API key of an account with a Corporate or financial-institution plan.\n\nExample: banks_using_correspondent(\"IRVTUS3N\", \"USD\", \"AE\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "correspondent_swift": {
+     "description": "BIC of the correspondent bank, 8 or 11 characters (e.g. \"IRVTUS3N\").",
+     "type": "string"
+    },
+    "country": {
+     "description": "ISO 3166-1 alpha-2 country code of the client banks (e.g. \"AE\").",
+     "type": "string"
+    },
+    "currency": {
+     "description": "ISO 4217 currency code (e.g. \"USD\").",
+     "type": "string"
+    },
+    "name_prefix": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional prefix on the client bank's name (e.g. \"AL\")."
+    },
+    "page": {
+     "default": 1,
+     "description": "Result page, 1-4 (default 1). Any other value is refused.",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "correspondent_swift",
+    "currency",
+    "country"
+   ],
+   "type": "object"
+  },
+  "name": "banks_using_correspondent",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Banks that use a given correspondent"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Which company registers are covered"
+  },
+  "description": "Lists the company registers that can be searched and the code of each for `jurisdictions`.\n\nUse it before company_search_company or company_search_person when you are not sure a country is covered. A country that is not in this list cannot be searched on its own; \"XX\", the worldwide register of legal entity identifiers (LEI), is then the one to try.\n\nIt takes no input and searches nothing itself.\n\nExample: company_registries()",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "type": "object"
+  },
+  "name": "company_registries",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Which company registers are covered"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false,
+   "title": "Search registers for a company"
+  },
+  "description": "Finds a company in official company registers, with its directors, shareholders and beneficial owners, and says for each whether a sanctions list names it.\n\nUse it to check that a counterparty exists and who is behind it. The companies of one person are in company_search_person; a sanctions verdict on a name comes from sanctions_screen.\n\nLimits: name at least one register in `jurisdictions`; company_registries lists them. \"XX\" is the worldwide register of legal entity identifiers (LEI), for countries without one of their own here. A country in `jurisdictions_not_searched` was not searched, so an empty answer there is no sign that the company does not exist. `sanctions_status: not_screened` is not a no-match.\n\nExample: company_search_company(\"Equinor\", jurisdictions=[\"NO\"])",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "include_officers": {
+     "default": true,
+     "description": "Include directors and officers (default true).",
+     "type": "boolean"
+    },
+    "include_only_active": {
+     "default": false,
+     "description": "Return active companies only (default false).",
+     "type": "boolean"
+    },
+    "include_sanctions_check": {
+     "default": true,
+     "description": "Screen every company and person found against sanctions lists (default true).",
+     "type": "boolean"
+    },
+    "include_shareholders": {
+     "default": true,
+     "description": "Include PSC / beneficial owners (default true).",
+     "type": "boolean"
+    },
+    "jurisdictions": {
+     "description": "Registry codes to search, at least one (e.g. [\"UK\"]). \"ALL\" is not supported. The UK registry is \"UK\", not \"GB\"; \"XX\" is GLEIF LEI (global). company_registries() returns the live list.",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "name": {
+     "description": "Company name to search for.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "jurisdictions"
+   ],
+   "type": "object"
+  },
+  "name": "company_search_company",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Search registers for a company"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false,
+   "title": "Search registers for a person"
+  },
+  "description": "Finds the companies where a person is a director, officer or shareholder, in the official company registers you name, and says for each whether a sanctions list names it.\n\nUse it for \"what else does this person own or run?\". company_search_company starts from a company; a sanctions verdict on the person comes from sanctions_screen.\n\nLimits: name at least one register in `jurisdictions`; company_registries lists them, and \"XX\" is the worldwide register of legal entity identifiers (LEI). People share names: match the birth date or address before you say it is the same person. A country in `jurisdictions_not_searched` was not searched, so an empty answer there is no finding. `sanctions_status: not_screened` is not a no-match.\n\nExample: company_search_person(\"Jane Doe\", jurisdictions=[\"DE\"])",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "include_inactive_roles": {
+     "default": true,
+     "description": "Include resigned and ceased roles (default true).",
+     "type": "boolean"
+    },
+    "include_sanctions_check": {
+     "default": true,
+     "description": "Screen every person and company found against sanctions lists (default true).",
+     "type": "boolean"
+    },
+    "jurisdictions": {
+     "description": "Registry codes to search, at least one (e.g. [\"UK\", \"NO\"]). \"ALL\" is not supported. The UK registry is \"UK\", not \"GB\"; \"XX\" is GLEIF LEI (global). company_registries() returns the live list.",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "name": {
+     "description": "Person name to search for.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "jurisdictions"
+   ],
+   "type": "object"
+  },
+  "name": "company_search_person",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Search registers for a person"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Result of a register search"
+  },
+  "description": "Reads a past company or person search again by its `search_id`, without running it anew.\n\nUse it to come back to an earlier company_search_company or company_search_person answer. For officers, shareholders or fresh facts, run the search again: the stored copy keeps the companies and people found, and not those details.\n\n`sanctions_status: not_in_stored_copy` means the copy holds no result for that row. It is not a no-match.\n\nExample: company_search_result(\"abc123-def456\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "search_id": {
+     "description": "The search_id returned by a previous company_search_person or company_search_company call.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "search_id"
+   ],
+   "type": "object"
+  },
+  "name": "company_search_result",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Result of a register search"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Banking rules for a country"
+  },
+  "description": "Returns what a country asks of a payment: IBAN format, SEPA membership, national currency, account format, purpose or payment codes, local clearing, and whether the country is on the FATF lists or the EU list of high-risk third countries.\n\nUse it before sending to a country, to find what a bank there may reject or delay a payment for, and for any question on a grey list, a black list or EU high-risk status. The values of a purpose code are in country_payment_codes; export restrictions are in country_export_controls.\n\nHow to read it: `fatf_listing` answers for FATF and `eu_high_risk_listing` for the EU; the two lists differ, so answer each on its own. `payment_code_requirement.required` is true, false, \"conditional\" or \"unknown\"; \"unknown\" is no answer either way. Everything is about the country, never about one account.\n\nExample: country_banking_rules(\"KZ\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "country_code": {
+     "description": "ISO 3166-1 alpha-2 country code, e.g. \"DE\", \"US\", \"KZ\".",
+     "type": "string"
+    }
+   },
+   "required": [
+    "country_code"
+   ],
+   "type": "object"
+  },
+  "name": "country_banking_rules",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Banking rules for a country"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Export-control restrictions for a country"
+  },
+  "description": "Lists the export restrictions on a country, per jurisdiction (US, EU, UK, Japan and others): embargo, sanctions programmes, reasons for control and what needs a licence.\n\nUse it for \"can we trade with this country?\" before the goods are known. For particular goods to a destination, export_controls_screen gives the answer where that tool is listed; a person or a company is checked by sanctions_screen.\n\nHow to read it: a jurisdiction's rules bind a deal only when the deal touches it, through a person, a bank, a currency or the origin of the goods. Name that link before you call a rule a blocker. A US row on defence articles is not an embargo on all goods.\n\nExample: country_export_controls(\"RU\", \"US\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "country_code": {
+     "description": "ISO 3166-1 alpha-2 country code, e.g. \"RU\", \"CN\", \"DE\".",
+     "type": "string"
+    },
+    "jurisdiction": {
+     "default": "",
+     "description": "Optional filter by jurisdiction, e.g. \"US\", \"EU\". Omit it for every jurisdiction.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "country_code"
+   ],
+   "type": "object"
+  },
+  "name": "country_export_controls",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Export-control restrictions for a country"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Payment purpose codes for a country"
+  },
+  "description": "Finds the payment code a country requires on a transfer, such as Kazakhstan's KNP or the UAE's purpose of payment, by keyword or as a full table.\n\nUse it when the user must fill in a purpose code, or asks what one means. Whether the country requires one at all is in country_banking_rules, which also names the `code_type` to search.\n\nLimits: a code's meaning is a short label. When two labels could fit, show both and let the user or their bank choose. Without `search` the whole table comes back in pages.\n\nExample: country_payment_codes(\"AE\", \"purpose_code\", \"trade\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "code_type": {
+     "description": "Which code table to search, as named in country_banking_rules payment_requirements.required_fields[].code_type (e.g. \"knp\", \"purpose_code\"). Case-insensitive.",
+     "type": "string"
+    },
+    "country_code": {
+     "description": "ISO 3166-1 alpha-2 country code, e.g. \"KZ\", \"AE\".",
+     "type": "string"
+    },
+    "page": {
+     "default": 1,
+     "description": "Optional page of the codes, from 1 (default). Used only when an answer says codes were left out to fit and names the page that holds them.",
+     "type": "integer"
+    },
+    "search": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional keyword filter (e.g. \"transport\", \"trade\", \"insurance\"). Omit it to list every code in the table, which is a large response."
+    }
+   },
+   "required": [
+    "country_code",
+    "code_type"
+   ],
+   "type": "object"
+  },
+  "name": "country_payment_codes",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Payment purpose codes for a country"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false,
+   "title": "Full report on a crypto wallet"
+  },
+  "description": "Opens the full report of a finished crypto wallet check: why it got its verdict, the paths of funds behind it, and a PDF.\n\nUse it when the user wants the evidence for the file, after crypto_wallet_screen gave a `check_id`. When opening it needs the user's agreement, the first answer has `needs_confirmation: true` with a `price_line`, and nothing is opened. Tell the user that line and send `confirm: true` only once they agree. A report already opened is read again without asking.\n\nHow to read it: when `report.paths` is empty, `report.paths_note` says what was read and that nothing risky was found within two steps. It means \"no transfers\" only when `report.read.transfers` is 0.\n\nNeeds an API key, sent as a KEY header or as Authorization: Bearer.\n\nExample: crypto_wallet_report(\"01JD8Q7T6XK3M5N9P2R4S6V8W0\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "check_id": {
+     "description": "The check_id returned by crypto_wallet_screen.",
+     "type": "string"
+    },
+    "confirm": {
+     "default": false,
+     "description": "Set true only after the user has agreed to the price this tool stated for opening the report. Default false: nothing is spent.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "check_id"
+   ],
+   "type": "object"
+  },
+  "name": "crypto_wallet_report",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Full report on a crypto wallet"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Result of a crypto wallet check"
+  },
+  "description": "Reads a crypto wallet check by its `check_id`: the same answer crypto_wallet_screen gives, without starting a new check.\n\nUse it when crypto_wallet_screen answered `pending`, or to open an earlier check. While it is still `pending`, ask again in a minute.\n\n`pending` and `incomplete` mean not finished, never nothing found. It brings no fresh facts: a new check is crypto_wallet_screen's.\n\nExample: crypto_wallet_result(\"01JD8Q7T6XK3M5N9P2R4S6V8W0\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "check_id": {
+     "description": "The check_id returned by crypto_wallet_screen.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "check_id"
+   ],
+   "type": "object"
+  },
+  "name": "crypto_wallet_result",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Result of a crypto wallet check"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false,
+   "title": "Check a crypto wallet address"
+  },
+  "description": "Checks a crypto wallet address: who owns it, whether a sanctions list or a seizure order names it, whether the coins there were frozen, and where its funds came from.\n\nUse it for a wallet address only. A person's or a company's name goes to sanctions_screen. The chain is found from the address when you leave it out.\n\nHow to read it: `state` first. `finished` is the full result. `lists_only` is a result against the lists alone: the money was not traced, so it is never clear, and neither is `no_activity`. `pending` is still running, and crypto_wallet_result reads it by `check_id`; `incomplete` and `unavailable` are never \"nothing found\". Then `tier` (block, high, review, monitor, clear), `main_reason` and `recommended_action`, with `checked` for what was covered. A freeze by a coin's issuer, a state seizure order (`data.kind`: `state_order`) and the EU transaction ban (`data.ban`, with its `act` and `in_force_since`) are not sanctions listings: name each for what it is. Cite a listing from `data.designations` or `entry_url`; when `entry_url` is null, `source_url` is the list's own file, not the entry's page. Give `special_measures[].sentence` and `freeze.sentence` as they are written. The paths of funds are in crypto_wallet_report; `paths_found` says how many, and with 0 promise none.\n\nExample: crypto_wallet_screen(\"0xabcdefabcdefabcdefabcdefabcdefabcdefabcd\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "description": "The crypto wallet address to check, exactly as written (for example a TRON address starting with T, an Ethereum address starting with 0x, or a Bitcoin address).",
+     "type": "string"
+    },
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "chain": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional chain, e.g. \"tron\", \"ethereum\", \"bitcoin\", \"litecoin\". Detected from the address when omitted."
+    },
+    "customer_ref": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional reference of your own (a customer or case id), kept with the check and returned with it."
+    }
+   },
+   "required": [
+    "address"
+   ],
+   "type": "object"
+  },
+  "name": "crypto_wallet_screen",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Check a crypto wallet address"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Look up an export classification (ECCN)"
+  },
+  "description": "Explains one Export Control Classification Number (ECCN): what it covers, why it is controlled and in which jurisdictions a licence may be needed.\n\nUse it when the user already has an ECCN. hs_code_lookup starts from an HS code and goods_classify from a description of the goods, where those tools are listed. Whether goods may go to a country is in export_controls_screen, and the country's own restrictions are in country_export_controls.\n\nLimits: it describes the class of goods, not the user's product, and gives no licence decision.\n\nExample: eccn_lookup(\"5A001\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "eccn": {
+     "description": "Export Control Classification Number, e.g. \"5A001\", \"3A001\", \"1C351\". Case-insensitive.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "eccn"
+   ],
+   "type": "object"
+  },
+  "name": "eccn_lookup",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Look up an export classification (ECCN)"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Screen goods for export controls"
+  },
+  "description": "Checks whether goods may go to a destination country: licence needed or not, the likely licence policy, the risk level and the reasons for control.\n\nUse it for \"can we ship this to that country?\". Identify the goods by ECCN or HS code; a description is the last choice, because it is matched by words and can pick the wrong code. The answer is for US rules unless `jurisdiction` names another (\"EU\", \"UK\", \"JP\"), so ask where the goods ship from. Add `origin_country` with an HS code to learn whether the goods are on the G7 Common High Priority list. The parties to the deal are sanctions_screen's part, not this tool's.\n\nHow to read it: a jurisdiction's rules bind only when the deal touches it (persons, currency, origin); `jurisdiction=\"ALL\"` shows them all. When `classification_basis` is present the code was inferred from words: do not give it to the user as theirs.\n\nExample: export_controls_screen(\"KZ\", hs_code=\"854231\", origin_country=\"DE\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "destination_country": {
+     "description": "Destination country, ISO 3166-1 alpha-2 country code (e.g. \"RU\", \"CN\").",
+     "type": "string"
+    },
+    "eccn": {
+     "default": "",
+     "description": "Export Control Classification Number, e.g. \"3A001\". Give at least one of eccn, hs_code, goods_description.",
+     "type": "string"
+    },
+    "goods_description": {
+     "default": "",
+     "description": "Free-text goods description, English or Russian. A fallback for when no eccn or hs_code is known; see the description.",
+     "type": "string"
+    },
+    "hs_code": {
+     "default": "",
+     "description": "Harmonized System code, 4-8 digits (e.g. \"854231\"). Give at least one of eccn, hs_code, goods_description.",
+     "type": "string"
+    },
+    "jurisdiction": {
+     "default": "US",
+     "description": "\"US\" (default), \"EU\", \"UK\", \"JP\", \"ITAR\", or \"ALL\".",
+     "type": "string"
+    },
+    "origin_country": {
+     "default": "",
+     "description": "Ship-from country, ISO 3166-1 alpha-2 (e.g. \"DE\"): the warehouse's, else the seller's. With hs_code it adds the G7 Common High Priority list's answer (high_priority).",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination_country"
+   ],
+   "type": "object"
+  },
+  "name": "export_controls_screen",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Screen goods for export controls"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "New US export and sanctions rules"
+  },
+  "description": "Lists recent US regulatory changes by BIS and OFAC: entity-list additions, rule changes, country policy and new sanctions programmes.\n\nUse it for \"what changed lately?\" on US export controls or sanctions. One name is checked by sanctions_screen; the rules in force for a country are in country_export_controls.\n\nLimits: US publications only, the last 30 days unless `days` says otherwise. An entry is a summary: open its document before acting on it.\n\nExample: federal_register_changes(agency=\"OFAC\", days=7)",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "agency": {
+     "default": "",
+     "description": "Optional: \"BIS\" (Bureau of Industry and Security) or \"OFAC\" (Office of Foreign Assets Control). Omit it for both.",
+     "type": "string"
+    },
+    "category": {
+     "default": "",
+     "description": "Optional: \"entity_list\", \"rule_change\", \"country_policy\" or \"sanctions\". Omit it for every category.",
+     "type": "string"
+    },
+    "days": {
+     "default": 30,
+     "description": "Days to look back, 1-365 (default 30). A value outside the range is refused.",
+     "type": "integer"
+    },
+    "limit": {
+     "default": 50,
+     "description": "Maximum number of changes to return (default 50).",
+     "type": "integer"
+    },
+    "severity": {
+     "default": "",
+     "description": "Optional: \"critical\", \"high\", \"medium\" or \"low\". Omit it for every level.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "federal_register_changes",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "New US export and sanctions rules"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Reference exchange rate for a currency pair"
+  },
+  "description": "Returns the latest reference (mid-market) exchange rate for a currency pair and its date.\n\nUse it to convert an amount or to check a rate a user was quoted. Past rates are in fx_rate_history, and how much a pair moves in fx_volatility.\n\nLimits: it is a reference rate, not one a bank will deal at. `source` says whether it is an official ECB rate or an indicative market rate: never call a market rate the ECB's. About 60 currencies are covered; for another one the error names it, and you should give no rate from memory.\n\nExample: fx_rate(\"USD\", \"VND\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "base": {
+     "description": "Base currency, ISO 4217 (e.g. \"USD\"). The rate is quoted as units of target per 1 base.",
+     "type": "string"
+    },
+    "target": {
+     "description": "Target currency, ISO 4217 (e.g. \"VND\").",
+     "type": "string"
+    }
+   },
+   "required": [
+    "base",
+    "target"
+   ],
+   "type": "object"
+  },
+  "name": "fx_rate",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Reference exchange rate for a currency pair"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Exchange rate history for a currency pair"
+  },
+  "description": "Returns the daily reference exchange rates of a currency pair over a past window of 1 to 365 days.\n\nUse it for a trend, an average or the rate around a past date. Today's rate is in fx_rate; how far a pair may move is in fx_volatility.\n\nHow to read it: say the period in `series_coverage` (`first_date` to `last_date`), which can be shorter than the window you asked for. `source` says whether the rates are official ECB rates or indicative market rates. `peg_context` appears when a currency is pegged, and names the anchor.\n\nExample: fx_rate_history(\"EUR\", \"USD\", 30)",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "base": {
+     "description": "Base currency, ISO 4217 (e.g. \"EUR\"). Rates are quoted as units of target per 1 base.",
+     "type": "string"
+    },
+    "days": {
+     "default": 90,
+     "description": "Lookback window in calendar days, 1-365 (default 90). Values outside the range are clamped. A ceiling on the window, not a promise of that many data points.",
+     "type": "integer"
+    },
+    "target": {
+     "description": "Target currency, ISO 4217 (e.g. \"USD\").",
+     "type": "string"
+    }
+   },
+   "required": [
+    "base",
+    "target"
+   ],
+   "type": "object"
+  },
+  "name": "fx_rate_history",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Exchange rate history for a currency pair"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Best hours to convert currency"
+  },
+  "description": "Returns the trading hours of a currency and the hours when its market is most active, when conversion usually costs least.\n\nUse it to choose the time of day for a currency conversion. The rate itself is in fx_rate; a payment system's cut-off is in payment_cutoff_times.\n\nLimits: these are market hours. They do not say when a bank will convert or book a payment, so never tell a user a payment is held until the next session.\n\nExample: fx_timing_advisor(\"JPY\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "currency": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional ISO 4217 code (e.g. \"EUR\", \"JPY\"). Omit it to get every session and overlap."
+    }
+   },
+   "type": "object"
+  },
+  "name": "fx_timing_advisor",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Best hours to convert currency"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Currency volatility and exposure band"
+  },
+  "description": "Measures how much a currency pair has moved (30 and 90 days, annualised) and, with `horizon_days`, how far it could move by a future date.\n\nUse it for \"how risky is it to wait?\", \"what rate should I budget for?\" or \"should I hedge?\". Pass `horizon_days`, the calendar days until the money is paid or received, whenever that is more than a few days away.\n\nLimits: it is computed from past rates, so check `sample_depth` before quoting it. The band is where the rate could be, not a rate anyone can deal at and not the price of a hedge. Forward rates are not covered: never state one.\n\nExample: fx_volatility(\"EUR\", \"PLN\", 90)",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "base": {
+     "description": "Base currency, ISO 4217 (e.g. \"EUR\").",
+     "type": "string"
+    },
+    "horizon_days": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional. Calendar days from today to the end of the exposure, 1-1825. A value outside that range returns an error instead of a band. Omit it for spot / settlement risk only."
+    },
+    "target": {
+     "description": "Target currency, ISO 4217 (e.g. \"TRY\").",
+     "type": "string"
+    }
+   },
+   "required": [
+    "base",
+    "target"
+   ],
+   "type": "object"
+  },
+  "name": "fx_volatility",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Currency volatility and exposure band"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Classify goods for export control"
+  },
+  "description": "Suggests the HS code and the export-control classes that fit a description of goods, in English or Russian, with other possible matches.\n\nUse it when the user has no HS code or ECCN. For a known code, hs_code_lookup and eccn_lookup answer better. The destination is checked by export_controls_screen.\n\nLimits: it compares words, so a vague description (\"equipment\") returns a precise and wrong code, and `confidence` rates the words, not the classification. Offer the result as a suggestion and ask for the code on the user's shipping papers.\n\nExample: goods_classify(\"uranium centrifuge\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "description": {
+     "description": "Goods description, at least 2 characters (e.g. \"uranium centrifuge\", \"центрифуга для урана\").",
+     "type": "string"
+    },
+    "hs_code": {
+     "default": "",
+     "description": "Optional known HS code (4 or 6 digits) for a direct lookup.",
+     "type": "string"
+    },
+    "language": {
+     "default": "",
+     "description": "Optional hint: \"en\" or \"ru\" (auto-detected if omitted).",
+     "type": "string"
+    }
+   },
+   "required": [
+    "description"
+   ],
+   "type": "object"
+  },
+  "name": "goods_classify",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Classify goods for export control"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Payment status codes and stuck-payment steps"
+  },
+  "description": "Explains a payment's tracking status or reason code (ACSP, PDNG, RJCT, RTRN, BLCK, G001 and others) and what to do about it: common causes, who to ask, what to ask for.\n\nUse it when the user has a status code, or says a payment is stuck, held, rejected or returned and has no UETR: ACSP for on its way or stuck, PDNG for on hold, BLCK for blocked, RJCT for rejected, RTRN for sent back. It knows codes, not payments: the state of one payment is in track_payment.\n\nLimits: the causes are the usual ones, not the cause of this payment. Say so, and give the user the question for their bank. Without a code it lists them all.\n\nExample: gpi_status_codes(\"ACSP\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional ISO 20022 status code (ACSP, ACCC, PDNG, RJCT, RTRN, BLCK) or reason code (e.g. G001), case-insensitive. A status code returns its investigation playbook. Omit it to list every code."
+    }
+   },
+   "type": "object"
+  },
+  "name": "gpi_status_codes",
+  "output_schema": {
+   "properties": {
+    "result": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "items": {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       "type": "array"
+      }
+     ]
+    }
+   },
+   "required": [
+    "result"
+   ],
+   "type": "object",
+   "x-fastmcp-wrap-result": true
+  },
+  "title": "Payment status codes and stuck-payment steps"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Map an HS code to ECCNs"
+  },
+  "description": "Shows which export-control classifications (ECCNs) an HS customs code may fall under, with the reason for control and how strong each link is.\n\nUse it when the user has the HS code from an invoice or a customs declaration. goods_classify starts from a description of the goods; a yes or no on a destination is in export_controls_screen.\n\nLimits: six digits give a better answer than four. An empty list means no link is recorded for that code. It does not mean that no control applies to the goods.\n\nExample: hs_code_lookup(\"854231\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "hs_code": {
+     "description": "HS code, 4-6 digits (e.g. \"854231\", \"8411\"). Dots and spaces are fine.",
+     "type": "string"
+    },
+    "jurisdiction": {
+     "default": "",
+     "description": "Optional filter: \"US\", \"EU\", \"UK\" or \"JP\".",
+     "type": "string"
+    }
+   },
+   "required": [
+    "hs_code"
+   ],
+   "type": "object"
+  },
+  "name": "hs_code_lookup",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Map an HS code to ECCNs"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Validate an IBAN"
+  },
+  "description": "Checks an IBAN (length, characters, check digits) and names the bank that holds the account where the bank code in the IBAN says so.\n\nUse it whenever a user gives an IBAN, and above all when they also name a bank or a BIC: if `bank_identifier` names another bank, that mismatch is the first thing to tell them. `bic8` is the institution's primary head-office BIC8; `bic8s`, when present, lists the BIC8s registered under this bank code. A BIC with the same first four letters is the same bank. When `example_bic` is null, `bic8` is not a BIC to pay to. When no bank is named, quote the code from the IBAN and name no bank yourself.\n\nLimits: `valid: true` means the IBAN is written correctly. It does not mean the account exists, is open or belongs to the payee. An IBAN carries no currency: `country_currency` is the country's, not the account's. When `format_violations` is present, a character is wrong at that position; the check digits were not reached.\n\nThe whole check of a payee's bank, with a sanctions screen, is in bank_details_check where that tool is listed.\n\nExample: iban_validate(\"DE89370400440532013000\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "iban": {
+     "description": "The IBAN to check, e.g. \"DE89370400440532013000\". Spaces and hyphens are ignored and letters are upper-cased.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "iban"
+   ],
+   "type": "object"
+  },
+  "name": "iban_validate",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Validate an IBAN"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": true,
+   "readOnlyHint": true,
+   "title": "Check whether a date is a business day"
+  },
+  "description": "Says whether banks work on one date in one country and, if they do not, why (weekend or a named holiday) and the next business day.\n\nUse it for a single date and country. The whole year's holidays are in bank_holidays; the day a payment settles between two countries is in value_date.\n\nHow to read it: `today` gives the real current date. Work out \"Friday\" or \"the 20th\" from it, and check the year when `date_anchor_warning` appears.\n\nExample: is_business_day_check(\"US\", \"2026-12-25\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "check_date": {
+     "description": "The date to check, YYYY-MM-DD (ISO 8601).",
+     "type": "string"
+    },
+    "country_code": {
+     "description": "ISO 3166-1 alpha-2 country code, e.g. \"US\", \"DE\".",
+     "type": "string"
+    }
+   },
+   "required": [
+    "country_code",
+    "check_date"
+   ],
+   "type": "object"
+  },
+  "name": "is_business_day_check",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Check whether a date is a business day"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false,
+   "title": "Sign up for an API key"
+  },
+  "description": "Opens an Ohmyfin account for the user and emails a six-digit code to the address given. mcp_verify turns that code into the API key.\n\nUse it only when a tool answered that it needs a key and the user wants an account. `accept_terms: true` accepts Ohmyfin's terms (https://ohmyfin.ai/terms) for them, so ask them first and send their own address, never an invented one. A user who already has an account signs in on the website and makes a key there.\n\nExample: mcp_register(\"agent@example.com\", \"Acme Corp\", true)",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "accept_terms": {
+     "description": "Must be true. Confirms acceptance of the Ohmyfin Terms & Conditions at https://ohmyfin.ai/terms.",
+     "type": "boolean"
+    },
+    "email": {
+     "description": "Your email address. The verification code is sent to it.",
+     "type": "string"
+    },
+    "organization_name": {
+     "description": "Your company or project name.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "email",
+    "organization_name",
+    "accept_terms"
+   ],
+   "type": "object"
+  },
+  "name": "mcp_register",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Sign up for an API key"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false,
+   "title": "Confirm your e-mail and activate the key"
+  },
+  "description": "Finishes the sign-up: takes the email address and the six-digit code sent to it, and returns the account's API keys.\n\nUse it right after mcp_register, with the code the user reads from their mailbox. Never guess a code.\n\nGive the user the keys to keep, and send the production key with later calls as a KEY header. A key opens the tools of the account's plan; an account without a plan keeps the tools that need none.\n\nExample: mcp_verify(\"agent@example.com\", \"123456\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "description": "The 6-digit verification code from that email.",
+     "type": "string"
+    },
+    "email": {
+     "description": "The email address you registered with.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "email",
+    "code"
+   ],
+   "type": "object"
+  },
+  "name": "mcp_verify",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Confirm your e-mail and activate the key"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Payments you are tracking"
+  },
+  "description": "Lists the payments the user's account tracked in the last 90 days, newest first, up to 50, with UETR, reference, amount, currency, the two banks and the last status.\n\nUse it when the user speaks of \"my last payment\" or \"the euro one to Hamburg\" and gives no UETR, before you ask them for details.\n\nLimits: the status is the network's raw code at the last search. ACCC can also be the sender's credit after a return, so do not say from this list that a payment was credited: track_payment says it. Archived payments are not listed.\n\nNeeds an API key that belongs to one user, on a Corporate or financial-institution plan; an organisation's key has no payments of its own.\n\nExample: my_tracked_payments()",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    }
+   },
+   "type": "object"
+  },
+  "name": "my_tracked_payments",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Payments you are tracking"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Payment system cut-off times"
+  },
+  "description": "Returns the daily cut-off times of payment systems: T2, CHAPS, Fedwire, CHIPS, the SEPA schemes, CIPS, SIC, BOJ-NET, CLS and others.\n\nUse it to answer \"can this still go out today?\" for a system or a currency. Whether the day is a working day is in is_business_day_check; the day the money settles is in value_date.\n\nHow to read it: where a system has `operative_cutoff_today`, quote that one, because it already follows summer or winter time. These are the systems' cut-offs. A bank closes earlier for its own customers, so tell the user to ask their bank for its own time.\n\nExample: payment_cutoff_times(currency=\"EUR\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "currency": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional ISO 4217 code to filter by (e.g. \"USD\", \"EUR\")."
+    },
+    "page": {
+     "default": 1,
+     "description": "Optional page of the systems, from 1 (default). Used only when an answer says systems were left out to fit and names the page that holds them.",
+     "type": "integer"
+    },
+    "system": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional clearing system code or name, e.g. \"T2\", \"FEDWIRE\", \"CHAPS\". Case-insensitive; \"TARGET2\" resolves to T2, its name since March 2023. Omit it to list every system or to filter by currency."
+    }
+   },
+   "type": "object"
+  },
+  "name": "payment_cutoff_times",
+  "output_schema": {
+   "properties": {
+    "result": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "items": {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       "type": "array"
+      }
+     ]
+    }
+   },
+   "required": [
+    "result"
+   ],
+   "type": "object",
+   "x-fastmcp-wrap-result": true
+  },
+  "title": "Payment system cut-off times"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Compare ways to pay abroad and their fees"
+  },
+  "description": "Compares the ways to pay from one country to another (SEPA, SWIFT, domestic systems) by speed, cost and requirements, and explains the charge options OUR, SHA and BEN.\n\nUse it to choose a method, or when the payee received less than was sent: it says who may have taken a fee and which field of the payment message shows it.\n\nLimits: it works on the country pair, not on one bank or one payment, and it quotes no bank's fee.\n\nAn estimate of the fees between two banks is in transfer_cost.\n\nExample: payment_method_compare(\"US\", \"VN\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "dest_country": {
+     "description": "Receiving country, ISO 3166-1 alpha-2 country code (e.g. \"GB\", \"TR\").",
+     "type": "string"
+    },
+    "source_country": {
+     "description": "Sending country, ISO 3166-1 alpha-2 country code (e.g. \"DE\", \"US\").",
+     "type": "string"
+    }
+   },
+   "required": [
+    "source_country",
+    "dest_country"
+   ],
+   "type": "object"
+  },
+  "name": "payment_method_compare",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Compare ways to pay abroad and their fees"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Results of a list screen"
+  },
+  "description": "Returns the verdicts of a list screen already run, by `batch_id`: the totals first, then the names that need a decision, up to 25 a page, with the closest listings of each.\n\nUse it to finish reading a sanctions_list_screen answer, or to open an earlier one. It screens nothing new: the verdicts are those of the day the list was run.\n\n`show: \"all\"` lists every name, the clear ones too. `next_start` in the answer gives the next page.\n\nNeeds the API key that screened the list.\n\nExample: sanctions_list_results(batch_ids=[\"BLK-00000042\"])",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "batch_ids": {
+     "description": "The batch_id of each list screen to read, 1 to 20, e.g. BLK-00000042. Their names are listed in the order the batch_ids are given.",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "show": {
+     "default": "attention",
+     "description": "\"attention\" (default): the names that need a decision, BLOCK and REVIEW. \"all\": every name.",
+     "enum": [
+      "attention",
+      "all"
+     ],
+     "type": "string"
+    },
+    "start": {
+     "default": 1,
+     "description": "The row to start at: 1 (default), or next_start from the previous answer.",
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "batch_ids"
+   ],
+   "type": "object"
+  },
+  "name": "sanctions_list_results",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Results of a list screen"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false,
+   "title": "Screen a list of names"
+  },
+  "description": "Screens up to 500 people, companies, vessels or aircraft in one call against global sanctions, watchlist and PEP lists, and returns a verdict per name (BLOCK, REVIEW, MONITOR, INFORM or CLEAR) with the listing that matched, and a `batch_id`.\n\nUse it for a customer or supplier list. For one name sanctions_screen shows more detail. The rest of a long answer is in sanctions_list_results, by `batch_id`.\n\nAdd a date of birth, nationality, type or registration number where you have one: it tells apart parties that share a name. This is a one-time check. It does not watch the names afterwards.\n\nThe whole list needs an API key of an account with a Corporate or financial-institution plan. Any other caller gets the first three names and no `batch_id`, and without a key they are screened by name only.\n\nExample: sanctions_list_screen(entities=[{\"name\": \"Acme Trading Ltd\", \"entity_type\": \"organization\"}, {\"name\": \"John Smith\", \"date_of_birth\": \"1979-04-02\"}])",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "entities": {
+     "description": "The names to screen, 1 to 500, each an object (or just the name as text): name (required, 2 to 255 characters) and, where you have them, reference_id (your own id for the row, up to 128 characters), entity_type (individual, organization, vessel or aircraft), date_of_birth (YYYY-MM-DD, or as much of it as the documents give), year_of_birth, nationality (ONE country: a name or an ISO 3166 code, e.g. DE) and identifiers (up to 10 of the party's own numbers: passport, national ID, tax ID or company registration number, never a BIC), country (ONE country where the party is registered or lives: a name or an ISO 3166 code) and bic (only on a row that IS a bank: that bank's own BIC, up to 40 characters, never the BIC of a bank where a person or company holds its account). A longer list goes in parts of up to 500.",
+     "items": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "string"
+       }
+      ]
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "entities"
+   ],
+   "type": "object"
+  },
+  "name": "sanctions_list_screen",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Screen a list of names"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": false,
+   "title": "Watch names for sanctions changes"
+  },
+  "description": "Puts people and companies under daily sanctions watch for the user's account: each name is checked every day against global sanctions, watchlist and PEP lists, and the account gets an email when a listing changes.\n\nUse it when the user wants to keep watching a counterparty. A verdict now comes from sanctions_screen. The first call, without `confirm`, adds nothing: it answers which names are ready, already watched or over the limit. Show that to the user, and send `confirm: true` only after they say yes.\n\nGive a date of birth or a registration number where you have one: it tells apart two parties with the same name, and both can be watched. The same party is never added twice. Up to 100 names a call.\n\nNeeds an API key of an account with a plan. The names are that account's.\n\nExample: sanctions_monitor_add(names=[{\"name\": \"Acme Trading Ltd\", \"registration_number\": \"01234567\"}])",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "confirm": {
+     "default": false,
+     "description": "false (default): say what would happen and add nothing. true: add the ready names, only after the user said yes to that answer.",
+     "type": "boolean"
+    },
+    "names": {
+     "description": "The people and companies to watch, 1 to 100: each a name, or an object with name and, where you have them, entity_type (person, company, vessel or aircraft), country (where the party is registered or lives: a name or an ISO code), date_of_birth (a person's, YYYY-MM-DD or a year), registration_number (a company's) and reference_id (your own reference); any other field is refused. The details tell apart parties that share a name.",
+     "items": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "string"
+       }
+      ]
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "names"
+   ],
+   "type": "object"
+  },
+  "name": "sanctions_monitor_add",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Watch names for sanctions changes"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "What changed for watched names"
+  },
+  "description": "Reports what changed on the sanctions lists for the names the user's account watches, since a date: newly listed names first, then names added to another list, then names taken off one, each with the list and the day it was found.\n\nUse it for \"anything new on our counterparties?\". The names and their present result are in sanctions_monitor_list.\n\nLimits: a match found at a name's first check is its starting point and not a change, so it is not here. Without `since` it covers the last 30 days. It reads only.\n\nNeeds an API key of an account with a plan. The names are that account's.\n\nExample: sanctions_monitor_changes(since=\"2026-12-01\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "One watched name, written as it is watched, to read only its changes. Leave it out for every name."
+    },
+    "since": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The first day to read, YYYY-MM-DD. Leave it out for the last 30 days."
+    },
+    "start": {
+     "default": 1,
+     "description": "The row to start at: 1 (default), or next_start from the previous answer.",
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "name": "sanctions_monitor_changes",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "What changed for watched names"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "List watched names"
+  },
+  "description": "Lists the names the user's account keeps under daily sanctions watch, each with the result and date of its last check, names with a match first, up to 50 a page.\n\nUse it for \"who are we watching?\", to see whether a name is on watch, or to get the `monitor_id` that sanctions_monitor_remove takes. What changed since a date is in sanctions_monitor_changes.\n\nIt reads only. It runs no new check: the result is that of the date shown.\n\nNeeds an API key of an account with a plan. The names are that account's.\n\nExample: sanctions_monitor_list(name=\"Acme\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Part of a watched name, to list only the names that contain it. Leave it out for every name."
+    },
+    "start": {
+     "default": 1,
+     "description": "The row to start at: 1 (default), or next_start from the previous answer.",
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "name": "sanctions_monitor_list",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "List watched names"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "Stop watching names"
+  },
+  "description": "Stops the daily sanctions watch of names the user's account watches, by name or by `monitor_id`. The daily checks and the emails about them end, and the watch's change history is deleted with it.\n\nUse it only when the user asks to stop watching a name, and confirm the names with them first: a stopped watch cannot be brought back, only added again.\n\nThe screens already run stay in the account's screening history. When two watched parties share the name, neither is removed: the answer lists both with their details, and the user says which `monitor_id`.\n\nNeeds an API key of an account with a plan. The names are that account's.\n\nExample: sanctions_monitor_remove(names=[\"Acme Trading Ltd\"])",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "monitor_ids": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Or the monitor_id of each, as the list of watched names gives it, up to 100."
+    },
+    "names": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Watched names to stop watching, written as they are watched (case does not matter), up to 100."
+    }
+   },
+   "type": "object"
+  },
+  "name": "sanctions_monitor_remove",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Stop watching names"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Screen a name on sanctions lists"
+  },
+  "description": "Screens one name against global sanctions, watchlist and PEP lists and returns a verdict, `recommended_action` (BLOCK, REVIEW, MONITOR, INFORM or CLEAR), with the listings that matched.\n\nUse it for a person, company, vessel, or a bank by name or BIC, before a payment or a contract. Many names at once are sanctions_list_screen's part, where that tool is listed, and a crypto address is crypto_wallet_screen's. Give the details you hold from the party's own papers (full date of birth, nationality, registration number, country, type) where the inputs take them: they tell apart people and companies that share a name. Never guess one.\n\nHow to read it: give the user `recommended_action` and its listing, not a single row's `action`. `verification_gate` or `coverage_gate` with `applied: true` means the verdict was lowered: with REVIEW, report a possible match to confirm, neither a hit nor a clear name; with CLEAR, on a bank, say that no sanctions listing matched. For a bank only sanctions listings are shown. `ownership_reason` explains a company that is flagged through its owner. `lists_searched` is how many lists.\n\nFor the file, keep `lists_as_of`, `report_id`, `report_hash` and `screened_at` with the verdict: give the user `verify_url` whole, as a link, and never shorten `report_hash`.\n\nWithout a key send the name alone: a call with other details is refused. With one, the screens count on the account's plan and are kept in its history.\n\nExample: sanctions_screen(\"Acme Trading Ltd\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "country": {
+     "anyOf": [
+      {
+       "maxLength": 120,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Where the party is registered (a company) or lives (a person): an ISO 3166 alpha-2 or alpha-3 code, or the country's English name. A person's nationality goes in nationality."
+    },
+    "date_of_birth": {
+     "anyOf": [
+      {
+       "maxLength": 40,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The party's date of birth, YYYY-MM-DD, or as much of it as its documents give."
+    },
+    "entity_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "individual",
+        "organization",
+        "vessel",
+        "aircraft"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "What the party is: \"individual\" for a natural person or a sole proprietor, \"organization\" for a company, corporation, LLC or partnership, \"vessel\" or \"aircraft\"."
+    },
+    "identifiers": {
+     "anyOf": [
+      {
+       "items": {
+        "maxLength": 120,
+        "type": "string"
+       },
+       "maxItems": 10,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The party's own numbers, up to 10: passport, national ID, tax ID or company registration number, each written as the party's own record writes it. Never a BIC."
+    },
+    "name": {
+     "description": "The person or entity name to screen.",
+     "type": "string"
+    },
+    "nationality": {
+     "anyOf": [
+      {
+       "items": {
+        "maxLength": 120,
+        "type": "string"
+       },
+       "maxItems": 5,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The party's nationality, up to 5: a country name, or an ISO 3166 alpha-2 or alpha-3 code."
+    },
+    "subject_type": {
+     "default": "auto",
+     "description": "What is being screened: \"bank\" for a financial institution, \"party\" for a company or individual, or \"auto\" (default). A name the bank directory resolves is treated as a financial institution whatever you pass here.",
+     "type": "string"
+    },
+    "threshold": {
+     "default": 85,
+     "description": "Minimum match score, 0-100 (default 85). Values above 95 are treated as 95.",
+     "type": "integer"
+    },
+    "year_of_birth": {
+     "anyOf": [
+      {
+       "maximum": 2200,
+       "minimum": 1700,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The party's year of birth, when the full date is not known."
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "name": "sanctions_screen",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Screen a name on sanctions lists"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Estimate when a payment arrives (beta)"
+  },
+  "description": "Estimates when a SWIFT payment will arrive, from how long similar payments took: a typical and a late date, or the latest day to send so that it arrives by a given day (`arrive_by_date`).\n\nUse it for \"when will it land?\". For a payment already sent give only its `uetr`; for a planned one, the currency and the two banks, by BIC or name. The calendar value date is in value_date; the status of the payment is in track_payment.\n\nHow to read it: it is an estimate (`beta`), so give a window and never a promise. `confidence` says how firm it is, and `basis` whose payments it was measured on. `mode: \"outlier\"` means the payment is already slower than most: give no date and tell the user to open an investigation with the sending bank. In a window, `investigation_point` says from which day to do that.\n\nNeeds an API key of an account with a plan.\n\nExample: settlement_eta(currency=\"USD\", sender_bic=\"DEUTDEFF\", receiver_bic=\"HSBCHKHH\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Payment amount; it improves the delay-risk assessment. A plain number is fine: 50000 and \"50,000.00\" are both accepted."
+    },
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "arrive_by_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "YYYY-MM-DD; switches to reverse send-by mode. You do not know today's date: a deadline stated as \"the 20th\" or \"by month-end\" must be resolved against the `today` block returned by bank_holidays / value_date / is_business_day_check, not against your own sense of the current date. A date in the past is rejected."
+    },
+    "currency": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "3-letter ISO 4217 currency. Needed without a uetr. With a uetr, leave it out: the tracking record's currency is used, and a currency you pass replaces it. Pass it with a uetr only when the answer's uetr_record asks for it."
+    },
+    "current_status": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Status code such as ACSP, for the path without a uetr only."
+    },
+    "elapsed_business_days": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Business days already in flight, for the path without a uetr only."
+    },
+    "intermediary_bic": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional BIC of a known intermediary bank."
+    },
+    "receiver_bic": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Receiving bank's BIC (8 or 11 characters) or bank name, for the pre-trade path."
+    },
+    "receiver_country": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional ISO 3166-1 alpha-2 country code of the receiving bank."
+    },
+    "sender_bic": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Sending bank's BIC (8 or 11 characters) or bank name, for the pre-trade path."
+    },
+    "sender_country": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional ISO 3166-1 alpha-2 country code of the sending bank."
+    },
+    "uetr": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "UETR of a tracked payment, UUID v4 (e.g. \"eb6305c8-0710-4e41-84ad-f58db3083e82\"). For a payment already sent, give it alone: its status, currency and time under way are known."
+    }
+   },
+   "type": "object"
+  },
+  "name": "settlement_eta",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Estimate when a payment arrives (beta)"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "A bank's settlement instructions (SSI)"
+  },
+  "description": "Returns a bank's correspondent banks for one currency (its settlement instructions): each correspondent's BIC, account number where known, and whether it clears the currency itself.\n\nUse it for \"which intermediary bank do I put on the instruction?\". Which banks use a given correspondent is in banks_using_correspondent. swift_lookup's `settlement_instructions` says beforehand whether there is an answer.\n\nHow to read it: `correspondent_selection` holds the full set. The order means nothing, and the sending bank chooses, so name them all or say how many. `asset_categories` tells customer payments from bank-to-bank ones. `intermediaries: null` means not established, never \"direct\". An empty answer does not mean the bank has no correspondents, and a missing account number stays missing: never fill either from memory.\n\nNeeds an API key of an account with a Corporate or financial-institution plan.\n\nExample: ssi_lookup(\"DEUTDEFF\", \"USD\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "currency": {
+     "description": "ISO 4217 currency code (e.g. \"USD\", \"EUR\", \"GBP\").",
+     "type": "string"
+    },
+    "swift": {
+     "description": "BIC of the bank, 8 or 11 characters (e.g. \"DEUTDEFF\").",
+     "type": "string"
+    }
+   },
+   "required": [
+    "swift",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "name": "ssi_lookup",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "A bank's settlement instructions (SSI)"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Find a bank by name or BIC code"
+  },
+  "description": "Finds a bank or other financial institution by BIC, by name, or by name and city, and returns its BIC, name, city, country, type and sanctions flags.\n\nUse it to get or check a BIC, to see which bank a BIC belongs to, or to list the banks of a country (a word of the name plus `country`). It is not a sanctions check: the flags cover seven official lists only, and sanctions_screen gives a verdict.\n\nHow to read it: a BIC names one office, not the whole bank. A search by name returns one office per bank, so when a payment is being made, ask for the BIC on the instruction or add the city. `office_role` says whether the payments settle on this code or on another of the bank's. A flag that is null was not determined: never say it is clear.\n\nThe bank's correspondents are in ssi_lookup.\n\nExample: swift_lookup(\"Commerzbank Frankfurt\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "country": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional country filter: an ISO 3166-1 alpha-2 code (\"ID\", \"DE\") or a full English name (\"Indonesia\", \"Germany\"). Names are resolved automatically."
+    },
+    "details_section": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Leave it out: a bank's answer here is complete without it."
+    },
+    "details_section_page": {
+     "default": 1,
+     "description": "Leave it out: a bank's answer here is complete without it.",
+     "type": "integer"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Maximum number of banks to return, 1-100 (default 20). Values outside the range are clamped.",
+     "type": "integer"
+    },
+    "page": {
+     "default": 1,
+     "description": "Optional page of the matched banks, from 1 (default). Used only when an answer says banks were left out to fit and names the page that holds them.",
+     "type": "integer"
+    },
+    "query": {
+     "description": "Bank name, BIC, or bank name plus city (\"Commerzbank Frankfurt\"). A BIC may be 8 or 11 characters; an 11-character BIC ending in XXX is searched as its 8-character form. The 12-character address in an MT message header (BIC8 + terminal letter + branch) is not a BIC: pass its first 8 characters.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "swift_lookup",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Find a bank by name or BIC code"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Payment message formats (MT and ISO 20022)"
+  },
+  "description": "Explains a SWIFT message type, MT or MX (ISO 20022): what it is for, its main fields and where they sit.\n\nUse it for \"what is an MT103?\", \"where is the UETR?\" or \"which field shows the charges?\". It explains formats and reads no message: it cannot find or trace a payment.\n\nWithout a type it lists every type it covers: customer and bank transfers, trade finance, statements and payment status.\n\nTo trace a payment, track_payment.\n\nExample: swift_message_reference(\"MT103\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "message_type": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional message type, e.g. \"MT103\", \"pacs.008\", \"MT940\". Case-insensitive. Omit it to list every type."
+    }
+   },
+   "type": "object"
+  },
+  "name": "swift_message_reference",
+  "output_schema": {
+   "properties": {
+    "result": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "items": {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       "type": "array"
+      }
+     ]
+    }
+   },
+   "required": [
+    "result"
+   ],
+   "type": "object",
+   "x-fastmcp-wrap-result": true
+  },
+  "title": "Payment message formats (MT and ISO 20022)"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false,
+   "title": "Track a cross-border payment"
+  },
+  "description": "Tracks one SWIFT payment and returns its status, the reason codes the banks reported and each bank's line on the route.\n\nUse it for \"where is my payment?\". It needs the UETR (or the sender's reference), and always the exact amount, the currency and the send date: ask for what is missing and never guess. The send date must be within the last 90 days; for an older payment, the sending bank traces it. A trace by reference alone almost never finds the payment. The UETR is in the sending bank's MT103, field 121, and that bank can give it.\n\nHow to read it: `status` is one of success, in progress, on hold, rejected, returned, refunding, future, unknown, or empty. Only success means the payee was credited; in progress also covers a payment handed to the next bank or a credit still pending; refunding means the money is on its way back. Success and returned are final; after rejected only the return can follow; any other word can still change. `status_explanation` says what it means here. `reason_codes_reported_by_banks` answers \"is it held or rejected?\". A bank on the list is on the route: do not say which part it played unless `role` does. When nothing is found, give the user `not_found_guidance`; it does not mean the payment failed.\n\nNeeds an API key of an account with a Corporate or financial-institution plan.\n\nExample: track_payment(uetr=\"eb6305c8-0710-4e41-84ad-f58db3083e82\", amount=15000, currency=\"USD\", date=\"2026-03-10\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "Transaction amount as sent (e.g. 15000.00). Must match the original payment amount: even a small difference may stop tracking from finding the payment, so ask the user for the exact figure rather than estimating or rounding one.",
+     "type": "number"
+    },
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "currency": {
+     "description": "ISO 4217 code of the currency the payment was SENT in (e.g. \"USD\", \"EUR\", \"GBP\"). Ask if you do not know it; do not assume the sender's or the beneficiary's home currency.",
+     "type": "string"
+    },
+    "date": {
+     "description": "Transaction date. Preferred format YYYY-MM-DD (ISO 8601); DD.MM.YYYY and DD-MM-YYYY are also accepted, slash-separated dates are not. Must be within the last 90 days.",
+     "type": "string"
+    },
+    "reference": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Sender's bank reference number (MT103 field 20 / pacs.008 InstrId). Useful beside the UETR for cross-referencing, but alone it rarely produces results. Required only if uetr is not provided."
+    },
+    "uetr": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "UETR, UUID v4 (e.g. \"eb6305c8-0710-4e41-84ad-f58db3083e82\"). Strongly recommended: tracking without a UETR rarely returns results. It is the Unique End-to-End Transaction Reference the sending bank puts on every payment it sends over SWIFT (mandatory in every MT103 since November 2018, gpi member or not)."
+    }
+   },
+   "required": [
+    "amount",
+    "currency",
+    "date"
+   ],
+   "type": "object"
+  },
+  "name": "track_payment",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Track a cross-border payment"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "History of a tracked payment"
+  },
+  "description": "Shows how the tracking result of one SWIFT payment changed over the account's earlier searches: each different result once, with the amount, currency and date entered then.\n\nUse it when the user saw other data before, or to find which entered amount or date was wrong. The status now is in track_payment.\n\nHow to read it: compare entries. `amount_exact_match: false` means the value date or the amount differs from what was entered, and `amount_exact_match_detail` says which. A bank line can be missing only because of a wrong entry, so look here before you say a bank stopped reporting.\n\nNeeds an API key of an account with a Corporate or financial-institution plan.\n\nExample: tracking_history(uetr=\"eb6305c8-0710-4e41-84ad-f58db3083e82\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "reference": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Sender's reference (MT103 field 20), used when there is no UETR."
+    },
+    "uetr": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "UETR (UUID v4) of the payment. Strongly preferred."
+    }
+   },
+   "type": "object"
+  },
+  "name": "tracking_history",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "History of a tracked payment"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Estimate the fees on a transfer (beta)"
+  },
+  "description": "Estimates what a cross-border transfer costs and who pays each part: the sending bank's fee, what banks on the way deduct, the receiving bank's fee, and what arrives.\n\nUse it before sending, or to explain a shortfall. Give both banks' BICs: without `beneficiary_bic` only the sending fee is answered. Ask whether the charges are SHA, OUR or BEN, and whether payer and payee are companies or persons; if the user does not know, say what you assumed.\n\nHow to read it: it is an estimate (`beta`): give the typical and the high case, never a quote. Keep the three fees apart, because different people pay them; `total_both_sides` is the whole. `answered: false`, or `known: false` on a fee, means that fee is unknown: say so, and do not count it as zero: what arrives is then at most the figure given. OUR does not guarantee the full amount: quote `our_breach` with it.\n\nNeeds an API key of an account with a plan.\n\nExample: transfer_cost(\"COBADEFF\", 10000, \"USD\", charge_type=\"SHA\", beneficiary_bic=\"HSBCHKHH\", customer_segment=\"business\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "Transfer amount in `currency`, greater than zero.",
+     "type": "number"
+    },
+    "api_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Your Ohmyfin API key (prod-...). Optional here: it can be sent instead as a KEY header or an Authorization: Bearer header. What the tool requires of the key is in its description."
+    },
+    "bank_swift": {
+     "description": "Sending bank's BIC, 8 or 11 characters.",
+     "type": "string"
+    },
+    "beneficiary_bic": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Receiving bank's BIC (8 or 11 characters); needed for a total."
+    },
+    "beneficiary_segment": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Who is being PAID: individual | business | financial_institution. Omitted, it mirrors customer_segment."
+    },
+    "channel": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Sending channel: online | branch | mobile_app | any."
+    },
+    "charge_type": {
+     "default": "SHA",
+     "description": "SHA (default), OUR or BEN. Ask the user rather than guessing.",
+     "type": "string"
+    },
+    "currency": {
+     "description": "3-letter ISO 4217 transfer currency.",
+     "type": "string"
+    },
+    "customer_segment": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Who is SENDING: individual | business | financial_institution."
+    },
+    "customer_sub_segment": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The sender's tier at their bank: standard | premium | private_banking | vip."
+    }
+   },
+   "required": [
+    "bank_swift",
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "name": "transfer_cost",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Estimate the fees on a transfer (beta)"
+ },
+ {
+  "_meta": {
+   "fastmcp": {
+    "tags": []
+   }
+  },
+  "annotations": {
+   "openWorldHint": true,
+   "readOnlyHint": true,
+   "title": "Calculate a payment's value date"
+  },
+  "description": "Calculates the day a payment or a currency trade settles between two countries, counting both countries' weekends and holidays and the settlement rule of its type.\n\nUse it when the user asks which value date to expect or to put on an instruction. Types: \"wire\", \"fx_spot\" (give both currencies), \"sepa\", \"sepa_instant\".\n\nLimits: it applies calendar rules. It does not know the banks on the route, a compliance review or a missed cut-off, so it is not the day the money reaches the account.\n\nWhen the money is likely to arrive is in settlement_eta.\n\nExample: value_date(\"US\", \"DE\", \"fx_spot\", \"USD\", \"EUR\")",
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "base_currency": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Base currency for FX, ISO 4217 (e.g. \"USD\"). Required when settlement_type is \"fx_spot\"."
+    },
+    "dest_country": {
+     "description": "Receiver's country, ISO 3166-1 alpha-2 country code (e.g. \"DE\").",
+     "type": "string"
+    },
+    "from_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Start date, YYYY-MM-DD (default: today). You do not know today's date: omit this argument unless the user named a specific send date. If the user's date is relative (\"the 20th\", \"next Friday\", \"month-end\"), read the `today` block in any response from this tool, bank_holidays or is_business_day_check and resolve against that."
+    },
+    "settlement_type": {
+     "default": "wire",
+     "description": "One of \"wire\" (T+0 domestic / T+1 international, the default), \"fx_spot\" (T+1 or T+2 depending on the pair), \"sepa\" (D+1), \"sepa_instant\" (T+0).",
+     "type": "string"
+    },
+    "source_country": {
+     "description": "Sender's country, ISO 3166-1 alpha-2 country code (e.g. \"US\").",
+     "type": "string"
+    },
+    "target_currency": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Target currency for FX, ISO 4217 (e.g. \"EUR\"). Required when settlement_type is \"fx_spot\"."
+    }
+   },
+   "required": [
+    "source_country",
+    "dest_country"
+   ],
+   "type": "object"
+  },
+  "name": "value_date",
+  "output_schema": {
+   "additionalProperties": true,
+   "type": "object"
+  },
+  "title": "Calculate a payment's value date"
+ }
+]

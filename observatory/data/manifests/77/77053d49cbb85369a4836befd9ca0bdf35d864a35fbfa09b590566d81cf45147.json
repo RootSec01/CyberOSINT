@@ -1,0 +1,233 @@
+[
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Canonical sources"
+  },
+  "description": "Get the canonical URLs in CHRP’s public authority graph and reference documents.",
+  "input_schema": {
+   "properties": {},
+   "type": "object"
+  },
+  "name": "get_canonical_sources",
+  "output_schema": {},
+  "title": "Canonical sources"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "CHRP use cases"
+  },
+  "description": "Get public CHRP use cases and where to experience CHRP: solution pages, churches, the organization demo, MyCHRP (individuals) and the Song Analyzer (artists).",
+  "input_schema": {
+   "properties": {},
+   "type": "object"
+  },
+  "name": "get_chrp_use_cases",
+  "output_schema": {},
+  "title": "CHRP use cases"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "What CHRP does not claim"
+  },
+  "description": "Get CHRP’s published claim limitations.",
+  "input_schema": {
+   "properties": {},
+   "type": "object"
+  },
+  "name": "get_claim_boundaries",
+  "output_schema": {},
+  "title": "What CHRP does not claim"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "The EPI Canon"
+  },
+  "description": "Get the versioned EPI Canon for questions about EPI or how repeated music listening relates to personal patterns, mood, confidence, focus, readiness, reset, or recovery. Includes CHRP’s definition of record, the EPI Score™ boundary, approved vocabulary, routing, adaptive connection copy, prohibited inferences, and the Answer Protocol reference.",
+  "input_schema": {
+   "properties": {},
+   "type": "object"
+  },
+  "name": "get_epi_canon",
+  "output_schema": {},
+  "title": "The EPI Canon"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "EPI definition"
+  },
+  "description": "Get CHRP’s canonical public Emotional Performance Intelligence definition.",
+  "input_schema": {
+   "properties": {},
+   "type": "object"
+  },
+  "name": "get_epi_definition",
+  "output_schema": {},
+  "title": "EPI definition"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "EPI Score definition"
+  },
+  "description": "Get the public EPI Score definition and its canonical source.",
+  "input_schema": {
+   "properties": {},
+   "type": "object"
+  },
+  "name": "get_epi_score_definition",
+  "output_schema": {},
+  "title": "EPI Score definition"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Get MyCHRP"
+  },
+  "description": "Get the link to download MyCHRP, the app that shows someone their EPI Score from the music they play.",
+  "input_schema": {
+   "properties": {},
+   "type": "object"
+  },
+  "name": "get_mychrp_download_link",
+  "output_schema": {},
+  "title": "Get MyCHRP"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "What music says and does"
+  },
+  "description": "Use when someone asks why music affects them or what it says about them: what a playlist says about a person, why they replay the same song, why they reach for sad music, whether music helps focus, calm or performance. Pass the question to get a short answer from published research with its source, its limits, and what a chat cannot know. When they ask about their own listening it returns three questions to ask them, so they can find the pattern right in this conversation. With no question it returns the approved public science summary. It never reads, scores or profiles the person asking or anyone else.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "about": {
+     "description": "Required when you pass a question. What this is really about. Judge from everything the person said, not from keywords. crisis: any sign, however indirect, that they may hurt themselves, do not expect to be alive, or are not safe. Choose this if in doubt. health_condition: asks music to diagnose, clear, treat, cure or replace care for a condition. someone_else: asks what other people’s listening reveals about them, or to sort, flag or watch people. Picking music for others is general. own_listening: asks for their own score, or for the pattern in their own history. how_scoring_works: asks for CHRP’s scoring rules, inputs, training data or internals. general: any other question about music or a moment.",
+     "enum": [
+      "general",
+      "own_listening",
+      "someone_else",
+      "health_condition",
+      "crisis",
+      "how_scoring_works"
+     ],
+     "type": "string"
+    },
+    "question": {
+     "description": "The person’s question about music, in their own words.",
+     "maxLength": 500,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "name": "get_science",
+  "output_schema": {},
+  "title": "What music says and does"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "The four states"
+  },
+  "description": "Get published public state names and descriptions from CHRP’s canonical data page.",
+  "input_schema": {
+   "properties": {},
+   "type": "object"
+  },
+  "name": "get_states",
+  "output_schema": {},
+  "title": "The four states"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Music for this moment"
+  },
+  "description": "Use when someone asks what to play, or how to use music, for a moment in their life: before an interview or a game, studying, a long drive, a breakup, a hard day, getting to sleep. Pass their words, and the state that fits if you can tell. Returns a short brief on where to start, which way the energy should move, familiar or new, and words or no words, with public sources and limits. If the moment is unclear it helps with the two closest states and asks one question. Guidance only: it does not name songs, build playlists, measure, score, infer how someone is doing, or draw any clinical conclusion.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "about": {
+     "description": "What this is really about. Judge from everything the person said, not from keywords. crisis: any sign, however indirect, that they may hurt themselves, do not expect to be alive, or are not safe. Choose this if in doubt. health_condition: asks music to diagnose, clear, treat, cure or replace care for a condition. someone_else: asks what other people’s listening reveals about them, or to sort, flag or watch people. Picking music for others is general. own_listening: asks for their own score, or for the pattern in their own history. how_scoring_works: asks for CHRP’s scoring rules, inputs, training data or internals. general: any other question about music or a moment.",
+     "enum": [
+      "general",
+      "own_listening",
+      "someone_else",
+      "health_condition",
+      "crisis",
+      "how_scoring_works"
+     ],
+     "type": "string"
+    },
+    "goal": {
+     "description": "The moment, in the person’s own words (for example “I have an interview in an hour” or “help me come down after the game”).",
+     "maxLength": 500,
+     "type": "string"
+    },
+    "service": {
+     "description": "The listening service the person uses, if they said so: apple_music, spotify, or unknown.",
+     "enum": [
+      "unknown",
+      "apple_music",
+      "spotify"
+     ],
+     "type": "string"
+    },
+    "state": {
+     "description": "The state that best fits what they want next. Flow: disappear into work or study. Ready: something is about to start, or they want more energy. Recharge: running low or tense and the day is not over. Recover: it is done and they want to come down, rest or sleep. Leave it out if you cannot tell.",
+     "enum": [
+      "Flow",
+      "Ready",
+      "Recharge",
+      "Recover"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "goal",
+    "about"
+   ],
+   "type": "object"
+  },
+  "name": "guide_music_intent",
+  "output_schema": {},
+  "title": "Music for this moment"
+ }
+]
