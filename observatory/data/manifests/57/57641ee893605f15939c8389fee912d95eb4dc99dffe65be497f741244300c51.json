@@ -1,0 +1,2733 @@
+[
+ {
+  "annotations": {
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Find up to 10 users whose display names contain the supplied text, ranked by reputation. Names can repeat or change. Compare profile links, then pass the chosen userId and the same site to stackexchange_get_user.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "description": "A nonblank display name or part of one, such as Jon Skeet.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "site": {
+     "default": "stackoverflow",
+     "description": "Site to search by apiSiteParameter, domain, HTTP(S) URL or unique main site name. Blank or omitted defaults to stackoverflow.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "name": "stackexchange_find_users",
+  "output_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "not": {
+      "required": [
+       "error"
+      ]
+     },
+     "required": [
+      "candidates",
+      "quotaRemaining",
+      "quotaMax"
+     ]
+    },
+    {
+     "required": [
+      "error"
+     ]
+    }
+   ],
+   "properties": {
+    "candidates": {
+     "description": "Matching users in descending reputation order.",
+     "items": {
+      "additionalProperties": false,
+      "description": "One possible match.",
+      "properties": {
+       "link": {
+        "description": "Profile URL for this candidate.",
+        "type": "string"
+       },
+       "name": {
+        "description": "Current display name on this site.",
+        "type": "string"
+       },
+       "reputation": {
+        "description": "Reputation on this site.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "userId": {
+        "description": "Site-specific ID for stackexchange_get_user.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "userId",
+       "name",
+       "reputation",
+       "link"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "error": {
+     "additionalProperties": {},
+     "description": "Present when the call failed. Absent on success.",
+     "properties": {
+      "code": {
+       "description": "JSON-RPC error code for this failure.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "data": {
+       "additionalProperties": {},
+       "properties": {
+        "reason": {
+         "description": "Machine-readable failure mode. Declared by this tool: `invalid_site`: The provided site value is not a valid Stack Exchange network site identifier. `invalid_parameter`: Stack Exchange rejected a request parameter other than the site. `quota_exceeded`: The Stack Exchange API quota_remaining has reached 0. `throttled`: Stack Exchange returned an IP throttle, or the backoff for this API method exceeds the remaining time. `pacer_shed`: The queue wait exceeds the remaining time budget. `invalid_api_key`: Stack Exchange does not recognize the configured API key. `upstream_unavailable`: Stack Exchange reported a temporary failure or returned malformed data. Other values are possible when a failure originates below the handler.",
+         "examples": [
+          "invalid_site",
+          "invalid_parameter",
+          "quota_exceeded",
+          "throttled",
+          "pacer_shed",
+          "invalid_api_key",
+          "upstream_unavailable"
+         ],
+         "type": "string"
+        },
+        "recovery": {
+         "additionalProperties": {},
+         "description": "Actionable next step for the caller.",
+         "properties": {
+          "hint": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "hint"
+         ],
+         "type": "object"
+        },
+        "retryable": {
+         "description": "Whether retrying may succeed.",
+         "type": "boolean"
+        }
+       },
+       "type": "object"
+      },
+      "message": {
+       "description": "Human-readable description of what went wrong.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "type": "object"
+    },
+    "notice": {
+     "description": "Site resolution and guidance on the returned results.",
+     "type": "string"
+    },
+    "quotaMax": {
+     "description": "Daily API call limit.",
+     "type": "number"
+    },
+    "quotaRemaining": {
+     "description": "Remaining daily API calls.",
+     "type": "number"
+    }
+   },
+   "type": "object"
+  },
+  "title": "Find Stack Exchange Users"
+ },
+ {
+  "annotations": {
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Read the first 100 distinct answers on one site in input order, including bodies, authors and question titles. Pass acceptedAnswerId values from search or FAQ results. Use stackexchange_get_thread for question IDs and surrounding discussion.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "answerIdsOrUrls": {
+     "description": "Answer IDs (1–2147483647), /a/{id} share links or full answer permalinks from one domain. Extra distinct IDs are deferred.",
+     "items": {
+      "anyOf": [
+       {
+        "description": "Numeric answer ID.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       {
+        "description": "Decimal answer ID or answer link.",
+        "type": "string"
+       }
+      ],
+      "description": "One answer reference."
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "site": {
+     "description": "Site for bare IDs, as apiSiteParameter, domain, HTTP(S) URL or unique main site name. Defaults to the answer URL host or stackoverflow. When mixing IDs and URLs, omit site or use the same domain or canonical parameter.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "answerIdsOrUrls"
+   ],
+   "type": "object"
+  },
+  "name": "stackexchange_get_answers",
+  "output_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "not": {
+      "required": [
+       "error"
+      ]
+     },
+     "required": [
+      "answers",
+      "notFoundIds",
+      "deferredIds",
+      "attribution",
+      "quotaRemaining",
+      "quotaMax"
+     ]
+    },
+    {
+     "required": [
+      "error"
+     ]
+    }
+   ],
+   "properties": {
+    "answers": {
+     "description": "Available answers in first-seen order.",
+     "items": {
+      "additionalProperties": false,
+      "description": "An answer with its parent question and author details.",
+      "properties": {
+       "answerId": {
+        "description": "Site answer ID for stackexchange_get_answers.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "authorName": {
+        "description": "Author display name when provided.",
+        "type": "string"
+       },
+       "authorReputation": {
+        "description": "Author reputation when available.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "authorUserId": {
+        "description": "Site user ID for stackexchange_get_user when available.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "bodyMarkdown": {
+        "description": "Answer body normalized to Markdown.",
+        "type": "string"
+       },
+       "contentLicense": {
+        "description": "License reported for this answer.",
+        "type": "string"
+       },
+       "creationDate": {
+        "description": "ISO 8601 UTC posting time.",
+        "type": "string"
+       },
+       "isAccepted": {
+        "description": "Whether the asker accepted this answer.",
+        "type": "boolean"
+       },
+       "lastActivityDate": {
+        "description": "ISO 8601 UTC time of the last activity.",
+        "type": "string"
+       },
+       "lastEditDate": {
+        "description": "ISO 8601 UTC edit time, when available.",
+        "type": "string"
+       },
+       "link": {
+        "description": "Answer permalink for stackexchange_get_thread.",
+        "type": "string"
+       },
+       "questionId": {
+        "description": "Parent question ID.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "questionTitle": {
+        "description": "Parent question title.",
+        "type": "string"
+       },
+       "score": {
+        "description": "Net votes on the answer.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "answerId",
+       "questionId",
+       "questionTitle",
+       "link",
+       "score",
+       "isAccepted",
+       "creationDate",
+       "lastActivityDate",
+       "bodyMarkdown"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "attribution": {
+     "description": "Source and license guidance.",
+     "type": "string"
+    },
+    "deferredIds": {
+     "description": "Distinct IDs beyond the first 100, in input order.",
+     "items": {
+      "description": "Deferred ID.",
+      "maximum": 9007199254740991,
+      "minimum": -9007199254740991,
+      "type": "integer"
+     },
+     "type": "array"
+    },
+    "error": {
+     "additionalProperties": {},
+     "description": "Present when the call failed. Absent on success.",
+     "properties": {
+      "code": {
+       "description": "JSON-RPC error code for this failure.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "data": {
+       "additionalProperties": {},
+       "properties": {
+        "reason": {
+         "description": "Machine-readable failure mode. Declared by this tool: `invalid_answer`: A reference is malformed or identifies only a question. `mixed_sites`: URLs use different domains or conflict with the site for bare IDs. `invalid_site`: The provided site value is not a valid Stack Exchange network site identifier. `invalid_parameter`: Stack Exchange rejected a request parameter other than the site. `quota_exceeded`: The Stack Exchange API quota_remaining has reached 0. `throttled`: Stack Exchange returned an IP throttle, or the backoff for this API method exceeds the remaining time. `pacer_shed`: The queue wait exceeds the remaining time budget. `invalid_api_key`: Stack Exchange does not recognize the configured API key. `upstream_unavailable`: Stack Exchange reported a temporary failure or returned malformed data. Other values are possible when a failure originates below the handler.",
+         "examples": [
+          "invalid_answer",
+          "mixed_sites",
+          "invalid_site",
+          "invalid_parameter",
+          "quota_exceeded",
+          "throttled",
+          "pacer_shed",
+          "invalid_api_key",
+          "upstream_unavailable"
+         ],
+         "type": "string"
+        },
+        "recovery": {
+         "additionalProperties": {},
+         "description": "Actionable next step for the caller.",
+         "properties": {
+          "hint": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "hint"
+         ],
+         "type": "object"
+        },
+        "retryable": {
+         "description": "Whether retrying may succeed.",
+         "type": "boolean"
+        }
+       },
+       "type": "object"
+      },
+      "message": {
+       "description": "Human-readable description of what went wrong.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "type": "object"
+    },
+    "notFoundIds": {
+     "description": "Requested IDs absent from a complete response. Some may identify questions.",
+     "items": {
+      "description": "Unreturned ID.",
+      "maximum": 9007199254740991,
+      "minimum": -9007199254740991,
+      "type": "integer"
+     },
+     "type": "array"
+    },
+    "notice": {
+     "description": "Site resolution and guidance on the returned results.",
+     "type": "string"
+    },
+    "quotaMax": {
+     "description": "Daily API call limit.",
+     "type": "number"
+    },
+    "quotaRemaining": {
+     "description": "Remaining daily API calls.",
+     "type": "number"
+    }
+   },
+   "type": "object"
+  },
+  "title": "Get Stack Exchange Answers"
+ },
+ {
+  "annotations": {
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Trace edits and vote events for questions and answers on one Stack Exchange site, newest first. Use post IDs from stackexchange_get_thread or paste post links. To compare versions, set includeBodies and follow earlier body-bearing rows for the same postId across pages.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "includeBodies": {
+     "default": false,
+     "description": "Include Markdown when a revision carries a body. Title edits and vote events can lack one.",
+     "type": "boolean"
+    },
+    "page": {
+     "default": 1,
+     "description": "1-based page in the combined history. Pages above 25 require an API key.",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991,
+     "type": "integer"
+    },
+    "pageSize": {
+     "default": 10,
+     "description": "Revisions per page across all posts (default 10). Values above 100 are reduced to 100 with a notice.",
+     "maximum": 9007199254740991,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "postIdOrUrl": {
+     "anyOf": [
+      {
+       "description": "Numeric post ID or Stack Exchange URL.",
+       "type": "string"
+      },
+      {
+       "description": "Numeric question or answer ID.",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991,
+       "type": "integer"
+      },
+      {
+       "description": "Posts from one site.",
+       "items": {
+        "anyOf": [
+         {
+          "description": "Numeric post ID or Stack Exchange URL.",
+          "type": "string"
+         },
+         {
+          "description": "Numeric question or answer ID.",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+         }
+        ],
+        "description": "Post ID or URL."
+       },
+       "maxItems": 100,
+       "minItems": 1,
+       "type": "array"
+      }
+     ],
+     "description": "One post ID or URL, or a list of 1–100. Accepts /q/, /a/, /questions/ and /posts/{id}/revisions links. Use a single domain per batch."
+    },
+    "site": {
+     "description": "Site for bare IDs, as an apiSiteParameter, domain, HTTP(S) site URL or unique main site name. Defaults to the URL host or stackoverflow. When mixing IDs and URLs, omit site or use the same domain or canonical parameter.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "postIdOrUrl"
+   ],
+   "type": "object"
+  },
+  "name": "stackexchange_get_post_revisions",
+  "output_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "not": {
+      "required": [
+       "error"
+      ]
+     },
+     "required": [
+      "site",
+      "page",
+      "pageSize",
+      "hasMore",
+      "revisions",
+      "attribution",
+      "quotaRemaining",
+      "quotaMax"
+     ]
+    },
+    {
+     "required": [
+      "error"
+     ]
+    }
+   ],
+   "properties": {
+    "attribution": {
+     "description": "Source and license attribution guidance.",
+     "type": "string"
+    },
+    "error": {
+     "additionalProperties": {},
+     "description": "Present when the call failed. Absent on success.",
+     "properties": {
+      "code": {
+       "description": "JSON-RPC error code for this failure.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "data": {
+       "additionalProperties": {},
+       "properties": {
+        "reason": {
+         "description": "Machine-readable failure mode. Declared by this tool: `invalid_post`: A reference has no valid question or answer ID. `mixed_sites`: The batch mixes URL hosts or assigns bare IDs to a different site. `invalid_site`: The provided site value is not a valid Stack Exchange network site identifier. `invalid_parameter`: Stack Exchange rejected a request parameter other than the site. `quota_exceeded`: The Stack Exchange API quota_remaining has reached 0. `throttled`: Stack Exchange returned an IP throttle, or the backoff for this API method exceeds the remaining time. `pacer_shed`: The queue wait exceeds the remaining time budget. `paging_depth_limit`: Stack Exchange refused the requested page because paging above page 25 needs a key. `invalid_api_key`: Stack Exchange does not recognize the configured API key. `upstream_unavailable`: Stack Exchange reported a temporary failure or returned malformed revision data. Other values are possible when a failure originates below the handler.",
+         "examples": [
+          "invalid_post",
+          "mixed_sites",
+          "invalid_site",
+          "invalid_parameter",
+          "quota_exceeded",
+          "throttled",
+          "pacer_shed",
+          "paging_depth_limit",
+          "invalid_api_key",
+          "upstream_unavailable"
+         ],
+         "type": "string"
+        },
+        "recovery": {
+         "additionalProperties": {},
+         "description": "Actionable next step for the caller.",
+         "properties": {
+          "hint": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "hint"
+         ],
+         "type": "object"
+        },
+        "retryable": {
+         "description": "Whether retrying may succeed.",
+         "type": "boolean"
+        }
+       },
+       "type": "object"
+      },
+      "message": {
+       "description": "Human-readable description of what went wrong.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "type": "object"
+    },
+    "hasMore": {
+     "description": "Whether another page is available.",
+     "type": "boolean"
+    },
+    "notice": {
+     "description": "Site resolution, posts absent from this page and pagination guidance.",
+     "type": "string"
+    },
+    "page": {
+     "description": "Page returned, starting at 1.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "pageSize": {
+     "description": "Applied revisions per page.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "quotaMax": {
+     "description": "Daily API call limit.",
+     "type": "number"
+    },
+    "quotaRemaining": {
+     "description": "Remaining daily API calls.",
+     "type": "number"
+    },
+    "revisions": {
+     "description": "Revision events across all requested posts in upstream order, newest first.",
+     "items": {
+      "additionalProperties": false,
+      "description": "An edit or vote event.",
+      "properties": {
+       "bodyMarkdown": {
+        "description": "Body at this revision normalized from HTML, when requested and available.",
+        "type": "string"
+       },
+       "comment": {
+        "description": "Edit summary or event description in Markdown.",
+        "type": "string"
+       },
+       "contentLicense": {
+        "description": "Content license reported for this revision.",
+        "type": "string"
+       },
+       "creationDate": {
+        "description": "ISO 8601 UTC timestamp of this event.",
+        "type": "string"
+       },
+       "editorLink": {
+        "description": "Profile URL of the editor or event actor.",
+        "type": "string"
+       },
+       "editorName": {
+        "description": "Display name of the editor or event actor.",
+        "type": "string"
+       },
+       "editorUserId": {
+        "description": "Site user ID of the editor or event actor.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "isRollback": {
+        "const": true,
+        "description": "Present only when Stack Exchange identifies a rollback.",
+        "type": "boolean"
+       },
+       "postId": {
+        "description": "Question or answer ID for this event.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "postType": {
+        "description": "Post type, such as question or answer.",
+        "type": "string"
+       },
+       "previousTags": {
+        "description": "Question tags before the edit, when reported.",
+        "items": {
+         "description": "Tag name.",
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "previousTitle": {
+        "description": "Question title before the edit, when reported.",
+        "type": "string"
+       },
+       "revisionNumber": {
+        "description": "Revision number on this post when assigned.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "revisionType": {
+        "description": "Event type, such as single_user or vote_based.",
+        "type": "string"
+       },
+       "tags": {
+        "description": "Question tags supplied with this revision, in API order.",
+        "items": {
+         "description": "Tag name.",
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "title": {
+        "description": "Question title supplied with this revision.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "postId",
+       "postType",
+       "revisionType",
+       "creationDate"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "site": {
+     "description": "Effective Stack Exchange site.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "title": "Get Stack Exchange Post Revisions"
+ },
+ {
+  "annotations": {
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Fetch the frequently asked questions for a tag on a Stack Exchange site — Stack Exchange's own \"frequently asked\" selection, returned in its order, not ranked by score; compare the scores yourself. Returns a question list without bodies; use stackexchange_get_thread to read the full body and answers for any result. Results past the pageSize cap are reachable with the `page` parameter. Use this tool to find the questions a community keeps coming back to on a topic (e.g. tag \"javascript\" on stackoverflow). Use stackexchange_search_questions for free-text search rather than tag-based browsing.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "page": {
+     "default": 1,
+     "description": "Page of results to return, 1-based (default 1). Page 2 with pageSize 10 returns results 11–20. One request per page (300/day without a key), plus display name resolution and tag checks on empty first pages. Without STACKEXCHANGE_API_KEY, Stack Exchange refuses any page above 25.",
+     "maximum": 9007199254740991,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "pageSize": {
+     "default": 10,
+     "description": "Results per page (default 10). Values above 100 are reduced to 100 with a notice.",
+     "maximum": 9007199254740991,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "site": {
+     "default": "stackoverflow",
+     "description": "Stack Exchange site — the apiSiteParameter (e.g. \"stackoverflow\", \"superuser\"), HTTP(S) site URL or domain (e.g. \"superuser.com\"). Blank or omitted defaults to \"stackoverflow\". A unique main site display name (e.g. \"Ask Ubuntu\") also works, ignoring case and whitespace differences. Call stackexchange_list_sites to discover valid values.",
+     "type": "string"
+    },
+    "tag": {
+     "description": "Exact tag name after trimming whitespace, e.g. \"python\" or \".net\". Empty names, \".\" and \"..\" are invalid.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "tag"
+   ],
+   "type": "object"
+  },
+  "name": "stackexchange_get_tag_faq",
+  "output_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "not": {
+      "required": [
+       "error"
+      ]
+     },
+     "required": [
+      "questions",
+      "tag",
+      "site",
+      "page",
+      "attribution",
+      "quotaRemaining",
+      "quotaMax"
+     ]
+    },
+    {
+     "required": [
+      "error"
+     ]
+    }
+   ],
+   "properties": {
+    "attribution": {
+     "description": "Contributor credit and guidance on licensing individual posts.",
+     "type": "string"
+    },
+    "cap": {
+     "description": "The pageSize cap applied to this request.",
+     "type": "number"
+    },
+    "error": {
+     "additionalProperties": {},
+     "description": "Present when the call failed. Absent on success.",
+     "properties": {
+      "code": {
+       "description": "JSON-RPC error code for this failure.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "data": {
+       "additionalProperties": {},
+       "properties": {
+        "reason": {
+         "description": "Machine-readable failure mode. Declared by this tool: `invalid_tag`: The trimmed tag is empty, \".\" or \"..\". `invalid_site`: The provided site value is not a valid Stack Exchange network site identifier. `invalid_parameter`: Stack Exchange rejected a request parameter and named the field rather than reporting a bad site. `quota_exceeded`: The Stack Exchange API quota_remaining has reached 0. `throttled`: Stack Exchange returned an IP throttle, or the backoff for this API method exceeds the remaining time. `pacer_shed`: The call would wait in this server's queue to Stack Exchange longer than its time budget allows. `paging_depth_limit`: Stack Exchange refused the requested page because paging above page 25 needs a key. `invalid_api_key`: Stack Exchange does not recognize the API key this server is configured with. `upstream_unavailable`: Stack Exchange reported itself temporarily unavailable or failing internally, or answered with a body that is not the expected JSON envelope. Other values are possible when a failure originates below the handler.",
+         "examples": [
+          "invalid_tag",
+          "invalid_site",
+          "invalid_parameter",
+          "quota_exceeded",
+          "throttled",
+          "pacer_shed",
+          "paging_depth_limit",
+          "invalid_api_key",
+          "upstream_unavailable"
+         ],
+         "type": "string"
+        },
+        "recovery": {
+         "additionalProperties": {},
+         "description": "Actionable next step for the caller.",
+         "properties": {
+          "hint": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "hint"
+         ],
+         "type": "object"
+        },
+        "retryable": {
+         "description": "Whether retrying may succeed.",
+         "type": "boolean"
+        }
+       },
+       "type": "object"
+      },
+      "message": {
+       "description": "Human-readable description of what went wrong.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "type": "object"
+    },
+    "notice": {
+     "description": "Site, page size, paging or empty-result guidance.",
+     "type": "string"
+    },
+    "page": {
+     "description": "The 1-based page these results came from — 1 when the input omitted page.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "questions": {
+     "description": "The frequently asked questions for the specified tag, in Stack Exchange's order — not sorted by score.",
+     "items": {
+      "additionalProperties": false,
+      "description": "A Stack Exchange FAQ question with score, answer count, tags, and dates.",
+      "properties": {
+       "acceptedAnswerId": {
+        "description": "ID of the accepted answer when reported. Pass it to stackexchange_get_answers.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "answerCount": {
+        "description": "Total number of answers.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "closedDate": {
+        "description": "ISO 8601 timestamp when the question was closed.",
+        "type": "string"
+       },
+       "closedReason": {
+        "description": "Reason Stack Exchange gives for closing the question.",
+        "type": "string"
+       },
+       "contentLicense": {
+        "description": "License reported for this question.",
+        "type": "string"
+       },
+       "creationDate": {
+        "description": "ISO 8601 timestamp of when the question was asked — use it to judge whether the advice is still current.",
+        "type": "string"
+       },
+       "isAnswered": {
+        "description": "True when the question has an accepted answer or at least one positively-scored answer.",
+        "type": "boolean"
+       },
+       "lastActivityDate": {
+        "description": "ISO 8601 timestamp of the most recent activity on the question (edit, answer, or comment).",
+        "type": "string"
+       },
+       "link": {
+        "description": "Direct URL to the question.",
+        "type": "string"
+       },
+       "migratedTo": {
+        "additionalProperties": false,
+        "description": "Where the question was moved. Use its link with stackexchange_get_thread.",
+        "properties": {
+         "date": {
+          "description": "ISO 8601 migration time.",
+          "type": "string"
+         },
+         "link": {
+          "description": "Question link on the destination site.",
+          "type": "string"
+         },
+         "questionId": {
+          "description": "Question ID on the destination site.",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+         },
+         "site": {
+          "description": "Destination apiSiteParameter.",
+          "type": "string"
+         }
+        },
+        "required": [
+         "site",
+         "questionId",
+         "link",
+         "date"
+        ],
+        "type": "object"
+       },
+       "questionId": {
+        "description": "Question ID — pass to stackexchange_get_thread to fetch the full thread.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "score": {
+        "description": "Question score (upvotes minus downvotes).",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "tags": {
+        "description": "Tags applied to this question.",
+        "items": {
+         "description": "A tag applied to this question.",
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "title": {
+        "description": "Question title.",
+        "type": "string"
+       },
+       "viewCount": {
+        "description": "Question views when reported by Stack Exchange.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "questionId",
+       "title",
+       "link",
+       "score",
+       "answerCount",
+       "isAnswered",
+       "tags"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "quotaMax": {
+     "description": "Maximum API quota calls per day (300 keyless, ~10,000 with API key).",
+     "type": "number"
+    },
+    "quotaRemaining": {
+     "description": "Remaining API quota calls for the current day.",
+     "type": "number"
+    },
+    "shown": {
+     "description": "Number of results returned.",
+     "type": "number"
+    },
+    "site": {
+     "description": "Effective Stack Exchange site used for this lookup.",
+     "type": "string"
+    },
+    "tag": {
+     "description": "Tag name used for this FAQ lookup.",
+     "type": "string"
+    },
+    "totalMatches": {
+     "description": "Matching questions reported by Stack Exchange across pages, when supplied.",
+     "maximum": 9007199254740991,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "truncated": {
+     "description": "True when results were capped at pageSize.",
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "title": "Get Stack Exchange Tag FAQ"
+ },
+ {
+  "annotations": {
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Fetch a Stack Exchange question and a page of answers, accepted first then by score, with Markdown bodies and attribution. Accepts a question or answer ID, a full question URL, or a Share URL like \"https://stackoverflow.com/q/11227809\" or \"https://stackoverflow.com/a/11227902\". Use answersPage to continue and includeComments to read corrections and follow-up discussion.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "answersPage": {
+     "default": 1,
+     "description": "Votes page to fetch, starting at 1. Keep maxAnswers fixed when paging.",
+     "maximum": 9007199254740991,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "commentsPage": {
+     "default": 1,
+     "description": "Comment page to fetch with includeComments, starting at 1. Keep the question URL, answersPage and maxAnswers fixed when paging comments.",
+     "maximum": 9007199254740991,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "includeComments": {
+     "default": false,
+     "description": "Fetch the requested comments page on the question and on batches of up to 100 returned answer IDs. An out-of-page answer from a long URL can add a separate comments request.",
+     "type": "boolean"
+    },
+    "maxAnswers": {
+     "default": 10,
+     "description": "Votes page size (default 10). Values above 100 are reduced to 100 with a notice. The linked answer and the first page’s accepted answer can add items beyond this size.",
+     "maximum": 9007199254740991,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "questionIdOrUrl": {
+     "anyOf": [
+      {
+       "description": "Post ID or URL.",
+       "type": "string"
+      },
+      {
+       "description": "Numeric question or answer ID.",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991,
+       "type": "integer"
+      }
+     ],
+     "description": "Question or answer ID, or a Stack Exchange post URL (/questions/, /q/, or /a/). Bare IDs are checked as questions first. A URL supplies its site. If its host is unknown to Stack Exchange, the tool uses the explicit site when provided and otherwise reports invalid_site."
+    },
+    "site": {
+     "description": "Stack Exchange site a numeric question or answer ID belongs to — the apiSiteParameter (e.g. \"stackoverflow\", \"unix\"), HTTP(S) site URL or domain (e.g. \"unix.stackexchange.com\"). Defaults to \"stackoverflow\". Not needed with a URL, which names its own site: a site naming a different one is ignored, or used when the URL host is not a Stack Exchange site, and either way reported as siteConflict. A unique main site display name (e.g. \"Ask Ubuntu\") also works, ignoring case and whitespace differences. Call stackexchange_list_sites to discover valid values.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "questionIdOrUrl"
+   ],
+   "type": "object"
+  },
+  "name": "stackexchange_get_thread",
+  "output_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "not": {
+      "required": [
+       "error"
+      ]
+     },
+     "required": [
+      "attribution",
+      "questionId",
+      "title",
+      "link",
+      "score",
+      "tags",
+      "bodyMarkdown",
+      "answers",
+      "quotaRemaining",
+      "quotaMax"
+     ]
+    },
+    {
+     "required": [
+      "error"
+     ]
+    }
+   ],
+   "properties": {
+    "acceptedAnswerId": {
+     "description": "ID of the accepted answer when one exists. Pass it to stackexchange_get_answers.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "answerCount": {
+     "description": "Total answers the question has upstream, across all pages. Use nextAnswersPage, when present, to continue.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "answers": {
+     "description": "Answers sorted: accepted answer first, then by score descending.",
+     "items": {
+      "additionalProperties": false,
+      "description": "A single Q&A answer with markdown body, score, dates, and author attribution.",
+      "properties": {
+       "answerId": {
+        "description": "Numeric answer ID.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "authorLink": {
+        "description": "Answer author profile URL when available.",
+        "type": "string"
+       },
+       "authorName": {
+        "description": "Answer author display name when available.",
+        "type": "string"
+       },
+       "authorReputation": {
+        "description": "Answer author reputation when available.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "authorUserId": {
+        "description": "Answer author numeric user ID when available — pass to stackexchange_get_user to fetch the full profile.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "bodyMarkdown": {
+        "description": "Answer body normalized from HTML to markdown.",
+        "type": "string"
+       },
+       "comments": {
+        "description": "Comments on this answer, newest first. An empty array means no entries on the requested page. An absent array means comments were not requested or no entries for this post could be established from the fetched page.",
+        "items": {
+         "additionalProperties": false,
+         "description": "A single comment with markdown body, score, date, and author attribution.",
+         "properties": {
+          "authorLink": {
+           "description": "Comment author profile URL when available.",
+           "type": "string"
+          },
+          "authorName": {
+           "description": "Comment author display name when available.",
+           "type": "string"
+          },
+          "authorUserId": {
+           "description": "Comment author ID for stackexchange_get_user on this site.",
+           "maximum": 9007199254740991,
+           "minimum": -9007199254740991,
+           "type": "integer"
+          },
+          "bodyMarkdown": {
+           "description": "Comment body normalized from HTML to markdown.",
+           "type": "string"
+          },
+          "commentId": {
+           "description": "Numeric comment ID.",
+           "maximum": 9007199254740991,
+           "minimum": -9007199254740991,
+           "type": "integer"
+          },
+          "contentLicense": {
+           "description": "License reported for this contribution.",
+           "type": "string"
+          },
+          "creationDate": {
+           "description": "ISO 8601 timestamp of when the comment was posted — the newest comments carry the freshest corrections.",
+           "type": "string"
+          },
+          "score": {
+           "description": "Comment score — comments can score below zero.",
+           "maximum": 9007199254740991,
+           "minimum": -9007199254740991,
+           "type": "integer"
+          }
+         },
+         "required": [
+          "commentId",
+          "score",
+          "bodyMarkdown"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "commentsTruncated": {
+        "description": "True when this slice doesn't establish the answer's full comment list.",
+        "type": "boolean"
+       },
+       "communityOwnedDate": {
+        "description": "ISO 8601 time the post became community wiki.",
+        "type": "string"
+       },
+       "contentLicense": {
+        "description": "License reported for this contribution.",
+        "type": "string"
+       },
+       "creationDate": {
+        "description": "ISO 8601 timestamp of when the answer was posted — an old answer may predate the current API.",
+        "type": "string"
+       },
+       "isAccepted": {
+        "description": "True when this is the accepted answer.",
+        "type": "boolean"
+       },
+       "lastActivityDate": {
+        "description": "ISO 8601 timestamp of the most recent edit or activity on the answer.",
+        "type": "string"
+       },
+       "lastEditDate": {
+        "description": "ISO 8601 time of the last reported edit, independent of other activity.",
+        "type": "string"
+       },
+       "lockedDate": {
+        "description": "ISO 8601 time the post was locked.",
+        "type": "string"
+       },
+       "score": {
+        "description": "Answer score (upvotes minus downvotes).",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "answerId",
+       "score",
+       "isAccepted",
+       "bodyMarkdown"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "answersPage": {
+     "description": "Requested votes page when greater than 1.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "attribution": {
+     "description": "Contributor credit and guidance on individual post licenses.",
+     "type": "string"
+    },
+    "authorLink": {
+     "description": "Question author profile URL when available.",
+     "type": "string"
+    },
+    "authorName": {
+     "description": "Question author display name when available.",
+     "type": "string"
+    },
+    "authorUserId": {
+     "description": "Question author numeric user ID when available — pass to stackexchange_get_user to fetch the full profile.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "bodyMarkdown": {
+     "description": "Question body normalized from HTML to markdown.",
+     "type": "string"
+    },
+    "cap": {
+     "description": "The maxAnswers cap applied to this request.",
+     "type": "number"
+    },
+    "closedDate": {
+     "description": "ISO 8601 timestamp when the question was closed.",
+     "type": "string"
+    },
+    "closedReason": {
+     "description": "Reason Stack Exchange gives for closing the question.",
+     "type": "string"
+    },
+    "comments": {
+     "description": "Comments on the question, newest first. An empty array means no entries on the requested page. An absent array means comments were not requested or no entries for this post could be established from the fetched page.",
+     "items": {
+      "additionalProperties": false,
+      "description": "A single comment with markdown body, score, date, and author attribution.",
+      "properties": {
+       "authorLink": {
+        "description": "Comment author profile URL when available.",
+        "type": "string"
+       },
+       "authorName": {
+        "description": "Comment author display name when available.",
+        "type": "string"
+       },
+       "authorUserId": {
+        "description": "Comment author ID for stackexchange_get_user on this site.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "bodyMarkdown": {
+        "description": "Comment body normalized from HTML to markdown.",
+        "type": "string"
+       },
+       "commentId": {
+        "description": "Numeric comment ID.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "contentLicense": {
+        "description": "License reported for this contribution.",
+        "type": "string"
+       },
+       "creationDate": {
+        "description": "ISO 8601 timestamp of when the comment was posted — the newest comments carry the freshest corrections.",
+        "type": "string"
+       },
+       "score": {
+        "description": "Comment score — comments can score below zero.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "commentId",
+       "score",
+       "bodyMarkdown"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "commentsCap": {
+     "description": "Maximum number of comments per upstream page, shared across all IDs in an answer batch.",
+     "type": "number"
+    },
+    "commentsPage": {
+     "description": "Requested comment page when greater than 1 and comments were requested.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "commentsTruncated": {
+     "description": "True when this slice doesn't establish the question's full comment list.",
+     "type": "boolean"
+    },
+    "communityOwnedDate": {
+     "description": "ISO 8601 time the post became community wiki.",
+     "type": "string"
+    },
+    "contentLicense": {
+     "description": "License reported for this contribution.",
+     "type": "string"
+    },
+    "creationDate": {
+     "description": "ISO 8601 timestamp of when the question was asked — use it to judge whether the advice is still current.",
+     "type": "string"
+    },
+    "duplicateOf": {
+     "description": "Original questions for a duplicate, in Stack Exchange order. Pass their question IDs to this tool with the same site.",
+     "items": {
+      "additionalProperties": false,
+      "description": "A question identified by Stack Exchange as an original of this duplicate.",
+      "properties": {
+       "acceptedAnswerId": {
+        "description": "Accepted answer ID for stackexchange_get_answers when reported.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "answerCount": {
+        "description": "Answer count on the original question.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "questionId": {
+        "description": "Original question ID on the same site.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "title": {
+        "description": "Title of the original question.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "questionId",
+       "title",
+       "answerCount"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "error": {
+     "additionalProperties": {},
+     "description": "Present when the call failed. Absent on success.",
+     "properties": {
+      "code": {
+       "description": "JSON-RPC error code for this failure.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "data": {
+       "additionalProperties": {},
+       "properties": {
+        "reason": {
+         "description": "Machine-readable failure mode. Declared by this tool: `question_not_found`: The question is unavailable or a bare ID matched neither a question nor an answer on this site. `answer_not_found`: An answer Share URL refers to an answer absent from the Stack Exchange response. `paging_depth_limit`: Stack Exchange refused a requested page above 25 without an API key. `invalid_site`: The site value, or the host of a question URL, is not a Stack Exchange network site. `invalid_id_or_url`: The input has no recognized question ID or post URL, or Stack Exchange refused the ID. `invalid_parameter`: Stack Exchange rejected a request parameter other than the question ID, and named the field. `quota_exceeded`: The Stack Exchange API quota_remaining has reached 0. `throttled`: Stack Exchange returned an IP throttle, or the backoff for this API method exceeds the remaining time. `pacer_shed`: The call would wait in this server's queue to Stack Exchange longer than its time budget allows. `invalid_api_key`: Stack Exchange does not recognize the API key this server is configured with. `upstream_unavailable`: Stack Exchange reported itself temporarily unavailable or failing internally, or answered with a body that is not the expected JSON envelope. Other values are possible when a failure originates below the handler.",
+         "examples": [
+          "question_not_found",
+          "answer_not_found",
+          "paging_depth_limit",
+          "invalid_site",
+          "invalid_id_or_url",
+          "invalid_parameter",
+          "quota_exceeded",
+          "throttled",
+          "pacer_shed",
+          "invalid_api_key",
+          "upstream_unavailable"
+         ],
+         "type": "string"
+        },
+        "recovery": {
+         "additionalProperties": {},
+         "description": "Actionable next step for the caller.",
+         "properties": {
+          "hint": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "hint"
+         ],
+         "type": "object"
+        },
+        "retryable": {
+         "description": "Whether retrying may succeed.",
+         "type": "boolean"
+        }
+       },
+       "type": "object"
+      },
+      "message": {
+       "description": "Human-readable description of what went wrong.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "type": "object"
+    },
+    "lastActivityDate": {
+     "description": "ISO 8601 timestamp of the most recent activity on the question (edit, answer, or comment).",
+     "type": "string"
+    },
+    "lastEditDate": {
+     "description": "ISO 8601 time of the last reported edit, independent of other activity.",
+     "type": "string"
+    },
+    "link": {
+     "description": "Direct URL to the question.",
+     "type": "string"
+    },
+    "lockedDate": {
+     "description": "ISO 8601 time the post was locked.",
+     "type": "string"
+    },
+    "migratedTo": {
+     "additionalProperties": false,
+     "description": "Where the question was moved. Use its link with stackexchange_get_thread.",
+     "properties": {
+      "date": {
+       "description": "ISO 8601 migration time.",
+       "type": "string"
+      },
+      "link": {
+       "description": "Question link on the destination site.",
+       "type": "string"
+      },
+      "questionId": {
+       "description": "Question ID on the destination site.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "site": {
+       "description": "Destination apiSiteParameter.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "site",
+      "questionId",
+      "link",
+      "date"
+     ],
+     "type": "object"
+    },
+    "nextAnswerCommentsPage": {
+     "description": "Next commentsPage when at least one answer batch has more comments.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "nextAnswersPage": {
+     "description": "Next answersPage when Stack Exchange reports more votes-ranked answers.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "nextQuestionCommentsPage": {
+     "description": "Next commentsPage when the question has more comments.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "notice": {
+     "description": "Site, applied page size, continuation or linked content guidance.",
+     "type": "string"
+    },
+    "questionId": {
+     "description": "Numeric question ID — identifies this thread on the site.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "quotaMax": {
+     "description": "Maximum API quota calls per day (300 keyless, ~10,000 with API key).",
+     "type": "number"
+    },
+    "quotaRemaining": {
+     "description": "Remaining API quota calls for the current day.",
+     "type": "number"
+    },
+    "score": {
+     "description": "Question score (upvotes minus downvotes).",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "shown": {
+     "description": "Number of answers returned.",
+     "type": "number"
+    },
+    "site": {
+     "description": "Effective apiSiteParameter when a display name was resolved.",
+     "type": "string"
+    },
+    "siteConflict": {
+     "additionalProperties": false,
+     "description": "Present only when questionIdOrUrl is a URL and site names a different site — says which of the two the question was read from.",
+     "properties": {
+      "resolvedBy": {
+       "description": "Which one the question was read from: \"url_host\" when site was ignored in favor of the URL's own site, \"site\" when the URL host is not a Stack Exchange site and site was used instead.",
+       "enum": [
+        "url_host",
+        "site"
+       ],
+       "type": "string"
+      },
+      "site": {
+       "description": "Explicit site value, reduced to its host for a site URL.",
+       "type": "string"
+      },
+      "urlHost": {
+       "description": "Host of the question URL.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "resolvedBy",
+      "urlHost",
+      "site"
+     ],
+     "type": "object"
+    },
+    "tags": {
+     "description": "Tags applied to this question.",
+     "items": {
+      "description": "A tag applied to this question.",
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "title": {
+     "description": "Question title.",
+     "type": "string"
+    },
+    "truncated": {
+     "description": "True when the votes page has a successor.",
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "title": "Get Stack Exchange Q&A Thread"
+ },
+ {
+  "annotations": {
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Find the top 20 answerers for one tag by answer score, with answer counts and available profiles. Choose all_time or month (last 30 days). Pass userId and the same site to stackexchange_get_user for a profile. Include the same tag to see their top answers.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "page": {
+     "default": 1,
+     "description": "One-based page within the top 20. Keep pageSize fixed across calls.",
+     "maximum": 9007199254740991,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "pageSize": {
+     "default": 10,
+     "description": "Answerers per page (default 10). Values above 20 are reduced to 20 with a notice.",
+     "maximum": 9007199254740991,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "period": {
+     "default": "all_time",
+     "description": "Ranking period. Use month for the last 30 days.",
+     "enum": [
+      "all_time",
+      "month"
+     ],
+     "type": "string"
+    },
+    "site": {
+     "default": "stackoverflow",
+     "description": "Site apiSiteParameter, domain, HTTP(S) site URL or unique main-site display name. Blank defaults to stackoverflow.",
+     "type": "string"
+    },
+    "tag": {
+     "description": "Exact tag name, such as python-polars, c++ or c#. Whitespace is trimmed. An empty first page costs extra tag checks and a retry for synonyms.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "tag"
+   ],
+   "type": "object"
+  },
+  "name": "stackexchange_get_top_answerers",
+  "output_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "not": {
+      "required": [
+       "error"
+      ]
+     },
+     "required": [
+      "tag",
+      "site",
+      "period",
+      "page",
+      "pageSize",
+      "hasMore",
+      "answerers",
+      "attribution",
+      "quotaRemaining",
+      "quotaMax"
+     ]
+    },
+    {
+     "required": [
+      "error"
+     ]
+    }
+   ],
+   "properties": {
+    "answerers": {
+     "description": "Answerers in Stack Exchange score order.",
+     "items": {
+      "additionalProperties": false,
+      "description": "A ranked answerer with available site and network profile fields.",
+      "properties": {
+       "acceptRate": {
+        "description": "User acceptance rate as a percentage, when published.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "accountId": {
+        "description": "Network account ID, distinct from the site user ID.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "answerCount": {
+        "description": "Answers for this tag in the selected period.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "answerScore": {
+        "description": "Combined answer score for this tag in the selected period.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "displayName": {
+        "description": "User display name.",
+        "type": "string"
+       },
+       "link": {
+        "description": "Site profile URL.",
+        "type": "string"
+       },
+       "profileImage": {
+        "description": "Profile image URL.",
+        "type": "string"
+       },
+       "reputation": {
+        "description": "Reputation on this site.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "userId": {
+        "description": "Site user ID for stackexchange_get_user, when available.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "userType": {
+        "description": "Stack Exchange user type.",
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "attribution": {
+     "description": "Contributor credit and guidance on licensing individual posts.",
+     "type": "string"
+    },
+    "error": {
+     "additionalProperties": {},
+     "description": "Present when the call failed. Absent on success.",
+     "properties": {
+      "code": {
+       "description": "JSON-RPC error code for this failure.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "data": {
+       "additionalProperties": {},
+       "properties": {
+        "reason": {
+         "description": "Machine-readable failure mode. Declared by this tool: `invalid_tag`: The supplied tag is blank or a URL dot segment. `invalid_site`: The provided site value is not a valid Stack Exchange network site identifier. `invalid_parameter`: Stack Exchange rejected a request parameter and named the field rather than reporting a bad site. `quota_exceeded`: The Stack Exchange API quota_remaining has reached 0. `throttled`: Stack Exchange returned an IP throttle, or the backoff for this API method exceeds the remaining time. `pacer_shed`: The call would wait in this server's queue to Stack Exchange longer than its time budget allows. `paging_depth_limit`: Stack Exchange refused the requested page because paging above page 25 needs a key. `invalid_api_key`: Stack Exchange does not recognize the API key this server is configured with. `upstream_unavailable`: Stack Exchange reported itself temporarily unavailable or failing internally, or answered with a body that is not the expected JSON envelope. Other values are possible when a failure originates below the handler.",
+         "examples": [
+          "invalid_tag",
+          "invalid_site",
+          "invalid_parameter",
+          "quota_exceeded",
+          "throttled",
+          "pacer_shed",
+          "paging_depth_limit",
+          "invalid_api_key",
+          "upstream_unavailable"
+         ],
+         "type": "string"
+        },
+        "recovery": {
+         "additionalProperties": {},
+         "description": "Actionable next step for the caller.",
+         "properties": {
+          "hint": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "hint"
+         ],
+         "type": "object"
+        },
+        "retryable": {
+         "description": "Whether retrying may succeed.",
+         "type": "boolean"
+        }
+       },
+       "type": "object"
+      },
+      "message": {
+       "description": "Human-readable description of what went wrong.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "type": "object"
+    },
+    "hasMore": {
+     "description": "Whether Stack Exchange has another page for this ranking.",
+     "type": "boolean"
+    },
+    "notice": {
+     "description": "Site resolution and paging guidance.",
+     "type": "string"
+    },
+    "page": {
+     "description": "One-based page requested.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "pageSize": {
+     "description": "Applied number of rows per page.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "period": {
+     "description": "Ranking period. Month covers the last 30 days.",
+     "enum": [
+      "all_time",
+      "month"
+     ],
+     "type": "string"
+    },
+    "quotaMax": {
+     "description": "Maximum daily API quota.",
+     "type": "number"
+    },
+    "quotaRemaining": {
+     "description": "Remaining daily API quota.",
+     "type": "number"
+    },
+    "site": {
+     "description": "Site used for the ranking.",
+     "type": "string"
+    },
+    "tag": {
+     "description": "Tag used for the ranking.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "title": "Get Stack Exchange Top Answerers"
+ },
+ {
+  "annotations": {
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Fetch a Stack Exchange profile, reputation, badges, post counts, account dates and up to 10 top tags by answer score. Include a tag to see the highest-scoring answers in that tag. Pass an answer link to stackexchange_get_thread for the discussion.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "answersLimit": {
+     "default": 10,
+     "description": "Answers to include when tag is set (default 10, capped at 30).",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991,
+     "type": "integer"
+    },
+    "site": {
+     "default": "stackoverflow",
+     "description": "Stack Exchange site the user ID belongs to — the apiSiteParameter (e.g. \"stackoverflow\", \"superuser\"), HTTP(S) site URL or domain (e.g. \"superuser.com\"). User IDs are per-site, so pass the site of the thread the authorUserId came from. Blank or omitted defaults to \"stackoverflow\". A unique main site display name (e.g. \"Ask Ubuntu\") also works, ignoring case and whitespace differences. Call stackexchange_list_sites to discover valid values.",
+     "type": "string"
+    },
+    "tag": {
+     "description": "One tag, such as python-polars, to include the highest-scoring answers from this user.",
+     "type": "string"
+    },
+    "userId": {
+     "description": "Site user ID (at most 2147483647) from stackexchange_find_users, stackexchange_get_top_answerers or an authorUserId from stackexchange_get_thread. Use the same site.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "type": "object"
+  },
+  "name": "stackexchange_get_user",
+  "output_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "not": {
+      "required": [
+       "error"
+      ]
+     },
+     "required": [
+      "userId",
+      "displayName",
+      "link",
+      "reputation",
+      "topTags",
+      "quotaRemaining",
+      "quotaMax"
+     ]
+    },
+    {
+     "required": [
+      "error"
+     ]
+    }
+   ],
+   "properties": {
+    "answerCount": {
+     "description": "Total number of answers posted when provided by the API.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "badgeCounts": {
+     "additionalProperties": false,
+     "description": "Badge counts when provided by the API.",
+     "properties": {
+      "bronze": {
+       "description": "Number of bronze badges.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "gold": {
+       "description": "Number of gold badges.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "silver": {
+       "description": "Number of silver badges.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      }
+     },
+     "type": "object"
+    },
+    "creationDate": {
+     "description": "ISO 8601 timestamp of when the account was created — the account age.",
+     "type": "string"
+    },
+    "displayName": {
+     "description": "Display name shown on the site.",
+     "type": "string"
+    },
+    "error": {
+     "additionalProperties": {},
+     "description": "Present when the call failed. Absent on success.",
+     "properties": {
+      "code": {
+       "description": "JSON-RPC error code for this failure.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "data": {
+       "additionalProperties": {},
+       "properties": {
+        "reason": {
+         "description": "Machine-readable failure mode. Declared by this tool: `invalid_tag`: The tag is blank, a list or an invalid tag path. `user_not_found`: The user lookup returns an empty result set — SE returns HTTP 200 with no items for unknown user IDs rather than 404. `invalid_user_id`: userId is above 2147483647 — Stack Exchange user IDs are 32-bit signed integers. `invalid_site`: The provided site value is not a valid Stack Exchange network site identifier. `invalid_parameter`: Stack Exchange rejected a request parameter and named the field rather than reporting a bad site. `quota_exceeded`: The Stack Exchange API quota_remaining has reached 0. `throttled`: Stack Exchange returned an IP throttle, or the backoff for this API method exceeds the remaining time. `pacer_shed`: The call would wait in this server's queue to Stack Exchange longer than its time budget allows. `invalid_api_key`: Stack Exchange does not recognize the API key this server is configured with. `upstream_unavailable`: Stack Exchange reported itself temporarily unavailable or failing internally, or answered with a body that is not the expected JSON envelope. Other values are possible when a failure originates below the handler.",
+         "examples": [
+          "invalid_tag",
+          "user_not_found",
+          "invalid_user_id",
+          "invalid_site",
+          "invalid_parameter",
+          "quota_exceeded",
+          "throttled",
+          "pacer_shed",
+          "invalid_api_key",
+          "upstream_unavailable"
+         ],
+         "type": "string"
+        },
+        "recovery": {
+         "additionalProperties": {},
+         "description": "Actionable next step for the caller.",
+         "properties": {
+          "hint": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "hint"
+         ],
+         "type": "object"
+        },
+        "retryable": {
+         "description": "Whether retrying may succeed.",
+         "type": "boolean"
+        }
+       },
+       "type": "object"
+      },
+      "message": {
+       "description": "Human-readable description of what went wrong.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "type": "object"
+    },
+    "hasMore": {
+     "description": "Whether a higher answersLimit would reveal additional verified matches.",
+     "type": "boolean"
+    },
+    "lastAccessDate": {
+     "description": "ISO 8601 timestamp of the last time the user accessed the site — a stale value means the author is unlikely to respond.",
+     "type": "string"
+    },
+    "link": {
+     "description": "Direct URL to the user profile.",
+     "type": "string"
+    },
+    "location": {
+     "description": "User-provided location string when available.",
+     "type": "string"
+    },
+    "notice": {
+     "description": "Site and tag resolution, unverified answers and result limits.",
+     "type": "string"
+    },
+    "questionCount": {
+     "description": "Total number of questions posted when provided by the API.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "quotaMax": {
+     "description": "Maximum API quota calls per day (300 keyless, ~10,000 with API key).",
+     "type": "number"
+    },
+    "quotaRemaining": {
+     "description": "Remaining API quota calls for the current day.",
+     "type": "number"
+    },
+    "reputation": {
+     "description": "User reputation score.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "site": {
+     "description": "Effective apiSiteParameter when a display name was resolved.",
+     "type": "string"
+    },
+    "topAnswers": {
+     "description": "Highest-scoring answers verified against the requested tag. Omitted without a tag or when membership cannot be established.",
+     "items": {
+      "additionalProperties": false,
+      "description": "One answer with its parent question.",
+      "properties": {
+       "answerId": {
+        "description": "Site answer ID for stackexchange_get_answers.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "creationDate": {
+        "description": "ISO 8601 UTC posting time.",
+        "type": "string"
+       },
+       "isAccepted": {
+        "description": "Whether the asker accepted this answer.",
+        "type": "boolean"
+       },
+       "lastEditDate": {
+        "description": "ISO 8601 UTC edit time, when available.",
+        "type": "string"
+       },
+       "link": {
+        "description": "Answer permalink for stackexchange_get_thread.",
+        "type": "string"
+       },
+       "questionId": {
+        "description": "Parent question ID.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "questionTitle": {
+        "description": "Parent question title.",
+        "type": "string"
+       },
+       "score": {
+        "description": "Net votes on the answer.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "answerId",
+       "questionId",
+       "questionTitle",
+       "link",
+       "score",
+       "isAccepted",
+       "creationDate"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "topTags": {
+     "description": "Top tags by answer score (up to 10). Empty when Stack Exchange returns no answer tags.",
+     "items": {
+      "additionalProperties": false,
+      "description": "A tag the user has answered in, with answer count and score.",
+      "properties": {
+       "answerCount": {
+        "description": "Number of answers in this tag.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "answerScore": {
+        "description": "Total answer score in this tag.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "tagName": {
+        "description": "Tag name.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "tagName"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "userId": {
+     "description": "Numeric user ID on this Stack Exchange site.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "websiteUrl": {
+     "description": "User-provided website URL when available.",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "title": "Get Stack Exchange User Profile"
+ },
+ {
+  "annotations": {
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Discover Stack Exchange communities by name, apiSiteParameter or audience. Pass apiSiteParameter or siteUrl as site to other tools. Add the standalone word \"meta\" to include meta sites. Complete catalogs are cached for one hour and shared with display-name resolution.",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "filter": {
+     "description": "Case-insensitive filter. Every token must match the site name, apiSiteParameter, or audience. Include the standalone token \"meta\" to include meta sites, or pass \"meta\" alone to browse the complete catalog.",
+     "type": "string"
+    },
+    "limit": {
+     "default": 25,
+     "description": "Sites to return after filtering. Values above 1000 are reduced to 1000.",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991,
+     "type": "integer"
+    },
+    "offset": {
+     "default": 0,
+     "description": "Number of matching sites to skip. Continue with nextOffset.",
+     "maximum": 9007199254740991,
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "name": "stackexchange_list_sites",
+  "output_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "not": {
+      "required": [
+       "error"
+      ]
+     },
+     "required": [
+      "sites",
+      "totalCount",
+      "totalMatches",
+      "quotaRemaining",
+      "quotaMax"
+     ]
+    },
+    {
+     "required": [
+      "error"
+     ]
+    }
+   ],
+   "properties": {
+    "error": {
+     "additionalProperties": {},
+     "description": "Present when the call failed. Absent on success.",
+     "properties": {
+      "code": {
+       "description": "JSON-RPC error code for this failure.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "data": {
+       "additionalProperties": {},
+       "properties": {
+        "reason": {
+         "description": "Machine-readable failure mode. Declared by this tool: `invalid_filter`: A nonblank filter has no searchable letters or numbers. `quota_exceeded`: The Stack Exchange API quota_remaining reached 0 during the site page walk. `throttled`: Stack Exchange returned an IP throttle, or the backoff for this API method exceeds the remaining time. `pacer_shed`: The call would wait in this server's queue to Stack Exchange longer than its time budget allows. `invalid_parameter`: Stack Exchange rejected a parameter of the /sites request and named the field. `invalid_api_key`: Stack Exchange does not recognize the API key this server is configured with. `upstream_unavailable`: Stack Exchange reported itself temporarily unavailable or failing internally, or answered with a body that is not the expected JSON envelope. Other values are possible when a failure originates below the handler.",
+         "examples": [
+          "invalid_filter",
+          "quota_exceeded",
+          "throttled",
+          "pacer_shed",
+          "invalid_parameter",
+          "invalid_api_key",
+          "upstream_unavailable"
+         ],
+         "type": "string"
+        },
+        "recovery": {
+         "additionalProperties": {},
+         "description": "Actionable next step for the caller.",
+         "properties": {
+          "hint": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "hint"
+         ],
+         "type": "object"
+        },
+        "retryable": {
+         "description": "Whether retrying may succeed.",
+         "type": "boolean"
+        }
+       },
+       "type": "object"
+      },
+      "message": {
+       "description": "Human-readable description of what went wrong.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "type": "object"
+    },
+    "nextOffset": {
+     "description": "Offset of the next page when more matches are available.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "notice": {
+     "description": "Actionable guidance when results are empty or filtered.",
+     "type": "string"
+    },
+    "quotaMax": {
+     "description": "Last reported daily allowance (300 keyless, ~10,000 with API key).",
+     "type": "number"
+    },
+    "quotaRemaining": {
+     "description": "Last remaining quota reported to this server, including calls to other methods. Cached pages spend no quota.",
+     "type": "number"
+    },
+    "sites": {
+     "description": "Stack Exchange sites matching the filter and meta-site selection.",
+     "items": {
+      "additionalProperties": false,
+      "description": "A Stack Exchange network site entry.",
+      "properties": {
+       "apiSiteParameter": {
+        "description": "Value to pass as the `site` parameter on all other stackexchange_* tools (e.g. \"stackoverflow\").",
+        "type": "string"
+       },
+       "audience": {
+        "description": "Intended audience description when provided by the API.",
+        "type": "string"
+       },
+       "name": {
+        "description": "Human-readable site name (e.g. \"Stack Overflow\").",
+        "type": "string"
+       },
+       "siteType": {
+        "description": "Upstream site type when known (e.g. \"main_site\" or \"meta_site\").",
+        "type": "string"
+       },
+       "siteUrl": {
+        "description": "Public URL of the site.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "name",
+       "apiSiteParameter",
+       "siteUrl"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "totalCount": {
+     "description": "Number of sites on this page.",
+     "type": "number"
+    },
+    "totalMatches": {
+     "description": "Matching sites before paging. Covers fetched sites only if the catalog is partial.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "title": "List Stack Exchange Sites"
+ },
+ {
+  "annotations": {
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true
+  },
+  "description": "Search a Stack Exchange site for ranked questions with title, score, answer count, isAnswered, tags, ask and last-activity dates, and a short body excerpt. Rows include viewCount and acceptedAnswerId when available. Pass questionId to stackexchange_get_thread for the full question and paged answers. Use page to continue past pageSize and stackexchange_list_sites to discover site values such as \"stackoverflow\", \"superuser\" or \"unix\".",
+  "input_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "acceptedOnly": {
+     "description": "When true, return only questions that have an accepted answer.",
+     "type": "boolean"
+    },
+    "minScore": {
+     "description": "Minimum question score — excludes questions with lower scores. Setting minScore orders results by score (votes), which may differ from the requested sort. Try score:N in query for a minimum without changing sort.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "page": {
+     "default": 1,
+     "description": "Page of results to return, 1-based (default 1). Page 2 with pageSize 10 returns results 11–20. One request per page (300/day without a key), plus display name resolution and tag checks on empty first pages. Without STACKEXCHANGE_API_KEY, Stack Exchange refuses any page above 25.",
+     "maximum": 9007199254740991,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "pageSize": {
+     "default": 10,
+     "description": "Results per page (default 10). Values above 100 are reduced to 100 with a notice.",
+     "maximum": 9007199254740991,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "query": {
+     "description": "Search questions using text or try Stack Exchange operators such as \"exact phrase\", [tag], -[tag], answers:0 (zero answers), hasaccepted:no, closed:no, score:20 or views:1000 (minimum), user:ID, created:3m.. or created:2024-01-01..2024-02-01. Matching is undocumented and some terms may be ignored. Use an empty string to browse with filters. Otherwise include a letter or number.",
+     "type": "string"
+    },
+    "site": {
+     "default": "stackoverflow",
+     "description": "Stack Exchange site to search — the apiSiteParameter (e.g. \"stackoverflow\", \"superuser\", \"serverfault\"), HTTP(S) site URL or domain (e.g. \"serverfault.com\"). Blank or omitted defaults to \"stackoverflow\". A unique main site display name (e.g. \"Ask Ubuntu\") also works, ignoring case and whitespace differences. Call stackexchange_list_sites to discover valid values.",
+     "type": "string"
+    },
+    "sort": {
+     "default": "relevance",
+     "description": "Result ordering: \"relevance\" (default, best match), \"votes\" (highest score first), \"activity\" (most recently active), \"newest\" (most recently created).",
+     "enum": [
+      "relevance",
+      "votes",
+      "activity",
+      "newest"
+     ],
+     "type": "string"
+    },
+    "tags": {
+     "description": "One tag per entry. Results must match all supplied tags. Surrounding whitespace is trimmed and blank entries are ignored.",
+     "items": {
+      "description": "A single tag to filter by (e.g. \"python\", \"async\").",
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "unansweredOnly": {
+     "default": false,
+     "description": "List questions Stack Exchange considers unanswered, including some with answers. Requires a blank query and no acceptedOnly filter. Relevance falls back to activity.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "stackexchange_search_questions",
+  "output_schema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "not": {
+      "required": [
+       "error"
+      ]
+     },
+     "required": [
+      "questions",
+      "page",
+      "attribution",
+      "quotaRemaining",
+      "quotaMax",
+      "appliedSort"
+     ]
+    },
+    {
+     "required": [
+      "error"
+     ]
+    }
+   ],
+   "properties": {
+    "appliedSort": {
+     "description": "Sort Stack Exchange applied to these results.",
+     "enum": [
+      "relevance",
+      "votes",
+      "activity",
+      "newest"
+     ],
+     "type": "string"
+    },
+    "attribution": {
+     "description": "Contributor credit and guidance on licensing individual posts.",
+     "type": "string"
+    },
+    "cap": {
+     "description": "The pageSize cap applied to this request.",
+     "type": "number"
+    },
+    "error": {
+     "additionalProperties": {},
+     "description": "Present when the call failed. Absent on success.",
+     "properties": {
+      "code": {
+       "description": "JSON-RPC error code for this failure.",
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "data": {
+       "additionalProperties": {},
+       "properties": {
+        "reason": {
+         "description": "Machine-readable failure mode. Declared by this tool: `invalid_query`: A nonblank query contains no letters or numbers. `conflicting_filters`: unansweredOnly is combined with search text or acceptedOnly. `invalid_site`: The provided site value is not a valid Stack Exchange network site identifier. `invalid_parameter`: Stack Exchange rejected a request parameter and named the field rather than reporting a bad site. `quota_exceeded`: The Stack Exchange API quota_remaining has reached 0. `throttled`: Stack Exchange returned an IP throttle, or the backoff for this API method exceeds the remaining time. `pacer_shed`: The call would wait in this server's queue to Stack Exchange longer than its time budget allows. `paging_depth_limit`: Stack Exchange refused the requested page because paging above page 25 needs a key. `invalid_api_key`: Stack Exchange does not recognize the API key this server is configured with. `upstream_unavailable`: Stack Exchange reported itself temporarily unavailable or failing internally, or answered with a body that is not the expected JSON envelope. Other values are possible when a failure originates below the handler.",
+         "examples": [
+          "invalid_query",
+          "conflicting_filters",
+          "invalid_site",
+          "invalid_parameter",
+          "quota_exceeded",
+          "throttled",
+          "pacer_shed",
+          "paging_depth_limit",
+          "invalid_api_key",
+          "upstream_unavailable"
+         ],
+         "type": "string"
+        },
+        "recovery": {
+         "additionalProperties": {},
+         "description": "Actionable next step for the caller.",
+         "properties": {
+          "hint": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "hint"
+         ],
+         "type": "object"
+        },
+        "retryable": {
+         "description": "Whether retrying may succeed.",
+         "type": "boolean"
+        }
+       },
+       "type": "object"
+      },
+      "message": {
+       "description": "Human-readable description of what went wrong.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "type": "object"
+    },
+    "notice": {
+     "description": "Site, page size, paging or empty-result guidance.",
+     "type": "string"
+    },
+    "page": {
+     "description": "The 1-based page these results came from — 1 when the input omitted page.",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991,
+     "type": "integer"
+    },
+    "questions": {
+     "description": "Questions matching the supplied criteria, ordered by the applied sort.",
+     "items": {
+      "additionalProperties": false,
+      "description": "A Stack Exchange question with score, answer count, tags, dates, and optional excerpt.",
+      "properties": {
+       "acceptedAnswerId": {
+        "description": "ID of the accepted answer when reported. Pass it to stackexchange_get_answers.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "answerCount": {
+        "description": "Total number of answers.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "closedDate": {
+        "description": "ISO 8601 timestamp when the question was closed.",
+        "type": "string"
+       },
+       "closedReason": {
+        "description": "Reason Stack Exchange gives for closing the question.",
+        "type": "string"
+       },
+       "contentLicense": {
+        "description": "License reported for this question.",
+        "type": "string"
+       },
+       "creationDate": {
+        "description": "ISO 8601 timestamp of when the question was asked — use it to judge whether the advice is still current.",
+        "type": "string"
+       },
+       "excerpt": {
+        "description": "Opening prose of the question body, trimmed to roughly 300 characters and ending in \"…\" when cut. Code blocks and markdown structure are omitted; absent when the question body is nothing but code.",
+        "type": "string"
+       },
+       "isAnswered": {
+        "description": "True when the question has an accepted answer or at least one positively-scored answer.",
+        "type": "boolean"
+       },
+       "lastActivityDate": {
+        "description": "ISO 8601 timestamp of the most recent activity on the question (edit, answer, or comment).",
+        "type": "string"
+       },
+       "link": {
+        "description": "Direct URL to the question.",
+        "type": "string"
+       },
+       "migratedTo": {
+        "additionalProperties": false,
+        "description": "Where the question was moved. Use its link with stackexchange_get_thread.",
+        "properties": {
+         "date": {
+          "description": "ISO 8601 migration time.",
+          "type": "string"
+         },
+         "link": {
+          "description": "Question link on the destination site.",
+          "type": "string"
+         },
+         "questionId": {
+          "description": "Question ID on the destination site.",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+         },
+         "site": {
+          "description": "Destination apiSiteParameter.",
+          "type": "string"
+         }
+        },
+        "required": [
+         "site",
+         "questionId",
+         "link",
+         "date"
+        ],
+        "type": "object"
+       },
+       "questionId": {
+        "description": "Question ID — pass to stackexchange_get_thread to fetch the full thread.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "score": {
+        "description": "Question score (upvotes minus downvotes).",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       "tags": {
+        "description": "Tags applied to this question.",
+        "items": {
+         "description": "A tag applied to this question.",
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "title": {
+        "description": "Question title.",
+        "type": "string"
+       },
+       "viewCount": {
+        "description": "Question views when reported by Stack Exchange.",
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "questionId",
+       "title",
+       "link",
+       "score",
+       "answerCount",
+       "isAnswered",
+       "tags"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "quotaMax": {
+     "description": "Maximum API quota calls per day (300 keyless, ~10,000 with API key).",
+     "type": "number"
+    },
+    "quotaRemaining": {
+     "description": "Remaining API quota calls for the current day.",
+     "type": "number"
+    },
+    "shown": {
+     "description": "Number of results returned.",
+     "type": "number"
+    },
+    "site": {
+     "description": "Effective apiSiteParameter when a display name was resolved.",
+     "type": "string"
+    },
+    "sortOverrideReason": {
+     "description": "Present only when appliedSort differs from the requested sort; says why.",
+     "type": "string"
+    },
+    "totalMatches": {
+     "description": "Matching questions reported by Stack Exchange across pages, when supplied.",
+     "maximum": 9007199254740991,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "truncated": {
+     "description": "True when results were capped at pageSize.",
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "title": "Search Stack Exchange Questions"
+ }
+]
