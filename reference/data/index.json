@@ -1424,6 +1424,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 16,
      "manifest": "8220aca7523251329673561ff0f460aba760a729a7dc107300a9fb8a45796585"
+    },
+    "2.5.1": {
+     "published": "2026-12-25T23:47:34.847Z",
+     "outcome": "listed",
+     "server_name": "mcp-servers/everything",
+     "server_version": "2.5.1",
+     "protocol_version": "2025-06-18",
+     "tool_count": 16,
+     "manifest": "8220aca7523251329673561ff0f460aba760a729a7dc107300a9fb8a45796585"
     }
    }
   },
@@ -1687,6 +1696,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 18,
      "manifest": "fcfbac7912e49ffb27f320bab22e169040a46af46d3e8a85630195b71d524df6"
+    },
+    "2.6.0": {
+     "published": "2026-12-25T23:46:43.479Z",
+     "outcome": "listed",
+     "server_name": "secure-filesystem-server",
+     "server_version": "2.6.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 18,
+     "manifest": "a5cd4b2ddeec55848b7890c4334b668a79398d41ecf7f4ee2413d3b455595953"
     }
    }
   },
@@ -4136,6 +4154,51 @@
      "protocol_version": "2025-06-18",
      "tool_count": 2,
      "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
+    },
+    "4.9.16": {
+     "published": "2026-12-22T09:19:10.309Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.16",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
+    },
+    "4.9.17": {
+     "published": "2026-12-22T11:36:00.722Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.17",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
+    },
+    "4.9.18": {
+     "published": "2026-12-22T14:09:57.260Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.18",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
+    },
+    "4.9.19": {
+     "published": "2026-12-22T14:24:51.756Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.19",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
+    },
+    "4.9.20": {
+     "published": "2026-12-25T11:03:32.549Z",
+     "outcome": "listed",
+     "server_name": "Context7",
+     "server_version": "4.9.20",
+     "protocol_version": "2025-06-18",
+     "tool_count": 2,
+     "manifest": "560c8a26a8029ac2311ee7ed925a18af6c7aeab17386f5494a89a12f868c0972"
     }
    }
   },
@@ -4534,6 +4597,15 @@
      "outcome": "listed",
      "server_name": "desktop-commander",
      "server_version": "0.3.7",
+     "protocol_version": "2025-06-18",
+     "tool_count": 25,
+     "manifest": "044ca1d6784864d624bb4400430a84ec2d04c3cfe951f6c992659b6990df751d"
+    },
+    "0.3.9": {
+     "published": "2026-12-21T12:26:30.226Z",
+     "outcome": "listed",
+     "server_name": "desktop-commander",
+     "server_version": "0.3.9",
      "protocol_version": "2025-06-18",
      "tool_count": 25,
      "manifest": "044ca1d6784864d624bb4400430a84ec2d04c3cfe951f6c992659b6990df751d"
@@ -6099,6 +6171,15 @@
      "protocol_version": "2025-06-18",
      "tool_count": 43,
      "manifest": "f7f5c06e1a9961ba5e9c0d6e25a30c397ead35d2a517b945090fcfd776daa90e"
+    },
+    "3.47.0": {
+     "published": "2026-12-22T18:29:35.819Z",
+     "outcome": "listed",
+     "server_name": "firecrawl-fastmcp",
+     "server_version": "3.47.0",
+     "protocol_version": "2025-06-18",
+     "tool_count": 41,
+     "manifest": "c599972c7d6d86ac4e61f7d0cc39767e2263a1514cf001c614fa80d7cb0b6f83"
     }
    }
   },
